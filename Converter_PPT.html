@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator PPTX — Analisis UI/UX Steam</title>
+<script src="https://cdn.jsdelivr.net/gh/gitbrent/PptxGenJS@3.12.0/dist/pptxgen.bundle.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0D0D0D;
+    color: #C6D4DF;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .container {
+    text-align: center;
+    max-width: 600px;
+  }
+  .logo {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, #1A9FFF, #4C6B22);
+    border-radius: 1.5rem;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 2rem;
+    font-size: 2rem;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+  .sub { color: #8F98A0; font-size: 0.875rem; margin-bottom: 2rem; }
+  .info {
+    background: rgba(42,71,94,0.3);
+    border: 1px solid rgba(26,159,255,0.15);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+    text-align: left;
+    font-size: 0.8rem;
+    color: #8F98A0;
+    line-height: 1.7;
+  }
+  .info strong { color: #1A9FFF; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.75rem;
+    padding: 1rem 2.5rem;
+    background: linear-gradient(135deg, #1A9FFF, #0D7ACC);
+    color: #fff;
+    border: none; border-radius: 0.75rem;
+    font-size: 1rem; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(26,159,255,0.3); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+  .status { margin-top: 1.5rem; font-size: 0.8rem; color: #8F98A0; min-height: 1.5em; }
+  .bar-wrap {
+    width: 100%; height: 4px; background: rgba(42,71,94,0.3);
+    border-radius: 2px; margin-top: 1rem; overflow: hidden;
+    display: none;
+  }
+  .bar-fill {
+    height: 100%; background: linear-gradient(to right, #1A9FFF, #4C6B22);
+    border-radius: 2px; width: 0%; transition: width 0.3s;
+  }
+  .done { color: #4C6B22 !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">🎮</div>
+  <h1>Generator PPTX</h1>
+  <p class="sub">Analisis & Evaluasi UI/UX Platform Steam — 25 Slide</p>
+  <div class="info">
+    <strong>File yang dihasilkan:</strong> Presentasi PowerPoint (.pptx) dengan 25 slide bertema gelap ala Steam.<br>
+    <strong>Isi:</strong> Step 1–9 lengkap — Permasalahan, Survei, Persona, Proses Bisnis, Requirement, Mental Model, HTA, Conceptual Model, Style Guide, Navigasi, Tipe Windows, Mock Up, Perangkat Interaksi, Object Control, UX Writing, Feedback, Justifikasi, Kesimpulan.<br>
+    <strong>Cara pakai:</strong> Klik tombol di bawah, tunggu proses selesai, file otomatis terunduh.
+  </div>
+  <button class="btn" id="btnGen" onclick="generate()">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+    Unduh File .pptx
+  </button>
+  <div class="bar-wrap" id="barWrap"><div class="bar-fill" id="barFill"></div></div>
+  <div class="status" id="status">Siap menghasilkan presentasi...</div>
+</div>
+
+<script>
+function setStatus(msg, done) {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = 'status' + (done ? ' done' : '');
+}
+function setProgress(pct) {
+  document.getElementById('barFill').style.width = pct + '%';
+}
+
+function generate() {
+  const btn = document.getElementById('btnGen');
+  btn.disabled = true;
+  btn.textContent = 'Memproses...';
+  document.getElementById('barWrap').style.display = 'block';
+
+  try {
+    setStatus('Membuat instance PPTX...');
+    setProgress(5);
+
+    const pptx = new PptxGenJS();
+    pptx.layout = 'LAYOUT_WIDE';
+    pptx.author = 'Abidah, Ryvanda, Rahmadanis';
+    pptx.subject = 'Analisis & Evaluasi UI/UX Platform Steam';
+    pptx.title = 'IMK - Analisis UI/UX Steam';
+
+    // === COLOR CONSTANTS ===
+    const C = {
+      bg: '1B2838',
+      bgDark: '171A21',
+      bgBlack: '0D0D0D',
+      card: '2A475E',
+      accent: '1A9FFF',
+      success: '4C6B22',
+      sale: 'FF4500',
+      text: 'C6D4DF',
+      muted: '8F98A0',
+      white: 'FFFFFF',
+      purple: 'CE93D8',
+      yellow: 'FFC107',
+    };
+
+    // === HELPER FUNCTIONS ===
+    function addBg(slide, color) {
+      slide.background = { color: color || C.bgDark };
+    }
+
+    function addFooter(slide, num) {
+      slide.addText(num + ' / 25', { x: 8.5, y: 6.8, w: 2.5, h: 0.3, fontSize: 8, color: C.muted, align: 'right', fontFace: 'Arial' });
+    }
+
+    function addAccentLine(slide, y) {
+      slide.addShape(pptx.ShapeType.rect, { x: 0.8, y: y, w: 0.6, h: 0.06, fill: { color: C.accent } });
+    }
+
+    function addTag(slide, text, color, x, y) {
+      slide.addShape(pptx.ShapeType.roundRect, { x: x, y: y, w: text.length * 0.11 + 0.4, h: 0.32, fill: { color: color }, rectRadius: 0.15 });
+      slide.addText(text, { x: x, y: y, w: text.length * 0.11 + 0.4, h: 0.32, fontSize: 8, color: C.white, align: 'center', valign: 'middle', bold: true, fontFace: 'Arial' });
+      return text.length * 0.11 + 0.5;
+    }
+
+    function addCard(slide, x, y, w, h, opts) {
+      slide.addShape(pptx.ShapeType.roundRect, { x: x, y: y, w: w, h: h, fill: { color: C.card }, rectRadius: 0.15, line: { color: C.accent, width: 0.5, dashType: 'solid' } });
+      if (opts && opts.text) {
+        slide.addText(opts.text, { x: x + 0.15, y: y + 0.1, w: w - 0.3, h: h - 0.2, fontSize: opts.fontSize || 9, color: opts.color || C.text, fontFace: 'Arial', valign: 'top', lineSpacingMultiple: 1.2, ...(opts.bold ? { bold: true } : {}), ...(opts.align ? { align: opts.align } : {}) });
+      }
+    }
+
+    function sectionTitle(slide, title, tagText, tagColor) {
+      addBg(slide);
+      let tx = 0.8;
+      if (tagText) tx = addTag(slide, tagText, tagColor || C.accent, 0.8, 0.5) + 0.2;
+      slide.addText(title, { x: tx, y: 0.4, w: 9, h: 0.6, fontSize: 24, color: C.white, fontFace: 'Arial', bold: true });
+      addAccentLine(slide, 1.05);
+      addFooter(slide, '');
+    }
+
+    function bulletCard(slide, x, y, w, h, title, bullets, titleColor) {
+      addCard(slide, x, y, w, h);
+      slide.addText(title, { x: x + 0.15, y: y + 0.08, w: w - 0.3, h: 0.3, fontSize: 10, color: titleColor || C.accent, bold: true, fontFace: 'Arial' });
+      const bp = bullets.map(b => ({ text: b, options: { fontSize: 8, color: C.text, bullet: { code: '2022' }, lineSpacingMultiple: 1.15 } }));
+      slide.addText(bp, { x: x + 0.15, y: y + 0.35, w: w - 0.3, h: h - 0.45, fontFace: 'Arial', valign: 'top' });
+    }
+
+    function beforeAfter(slide, y, beforeTitle, beforeText, afterTitle, afterText) {
+      // Before box
+      slide.addShape(pptx.ShapeType.roundRect, { x: 0.8, y: y, w: 4.5, h: 0.9, fill: { color: '3D1F1F' }, rectRadius: 0.12, line: { color: C.sale, width: 0.75 } });
+      slide.addText('❌ ' + beforeTitle, { x: 0.95, y: y + 0.05, w: 4.2, h: 0.25, fontSize: 8, color: C.sale, bold: true, fontFace: 'Arial' });
+      slide.addText(beforeText, { x: 0.95, y: y + 0.3, w: 4.2, h: 0.55, fontSize: 8, color: C.muted, fontFace: 'Arial', valign: 'top' });
+      // After box
+      slide.addShape(pptx.ShapeType.roundRect, { x: 5.5, y: y, w: 4.7, h: 0.9, fill: { color: '1F3D1F' }, rectRadius: 0.12, line: { color: C.success, width: 0.75 } });
+      slide.addText('✅ ' + afterTitle, { x: 5.65, y: y + 0.05, w: 4.4, h: 0.25, fontSize: 8, color: '8BC34A', bold: true, fontFace: 'Arial' });
+      slide.addText(afterText, { x: 5.65, y: y + 0.3, w: 4.4, h: 0.55, fontSize: 8, color: C.muted, fontFace: 'Arial', valign: 'top' });
+    }
+
+    // =============================================
+    // SLIDE 1: COVER
+    // =============================================
+    setProgress(8);
+    let s = pptx.addSlide();
+    addBg(s, C.bgBlack);
+    s.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 7.5, fill: { color: C.bgDark } });
+    // Accent line top
+    s.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.06, fill: { color: C.accent } });
+    // Tag
+    addTag(s, 'INTERAKSI MANUSIA KOMPUTER', C.accent, 0.8, 1.8);
+    // Title
+    s.addText('Analisis & Evaluasi', { x: 0.8, y: 2.4, w: 11, h: 0.8, fontSize: 40, color: C.white, fontFace: 'Arial', bold: true });
+    s.addText([
+      { text: 'UI & UX ', options: { fontSize: 40, color: C.accent, bold: true, fontFace: 'Arial' } },
+      { text: 'Platform Steam', options: { fontSize: 40, color: C.white, bold: true, fontFace: 'Arial' } }
+    ], { x: 0.8, y: 3.1, w: 11, h: 0.8 });
+    // Desc
+    s.addText('Studi komprehensif terhadap antarmuka dan pengalaman pengguna pada platform distribusi game digital terbesar di dunia.', { x: 0.8, y: 4.0, w: 8, h: 0.6, fontSize: 12, color: C.muted, fontFace: 'Arial', lineSpacingMultiple: 1.3 });
+    // Authors
+    s.addText('Abidah Fatimatuzzahrah — 103122400004   •   Ryvanda — 103122400027   •   Rahmadanis Danang Kumala — 103122400066', { x: 0.8, y: 5.2, w: 10, h: 0.35, fontSize: 9, color: C.muted, fontFace: 'Arial' });
+    // University
+    s.addText('S1 Software Engineering — Telkom University Purwokerto — 2026', { x: 0.8, y: 5.6, w: 10, h: 0.3, fontSize: 9, color: C.muted, fontFace: 'Arial' });
+
+    // =============================================
+    // SLIDE 2: DAFTAR ISI
+    // =============================================
+    setProgress(12);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Daftar Isi Presentasi', 'OVERVIEW', C.accent);
+    const tocItems = [
+      ['1', 'Step 1 — Analisis & Evaluasi', 'Permasalahan, Tujuan Pengguna, Survei, User Persona'],
+      ['2', 'Step 2 — Proses Bisnis', 'Alur 6 Fase & 14 Requirement Sistem'],
+      ['3', 'Step 3 — Mental Model & HTA', 'Mental Model, HTA, Conceptual Model, Style Guide'],
+      ['4', 'Step 4 & 5 — Navigasi & Mock Up', 'Menu Sistem, Tipe Windows, Mock Up Awal, Justifikasi'],
+      ['5', 'Step 6 & 7 — Interaksi & Kontrol', 'Perangkat Input/Output, Object Control UI, Justifikasi'],
+      ['6', 'Step 8 & 9 — Teks & Feedback', 'UX Writing, Feedback, Guidance, Assistance'],
+      ['7', 'Kesimpulan & Saran', 'Rangkuman temuan & rekomendasi pengembangan'],
+    ];
+    tocItems.forEach((item, i) => {
+      const yy = 1.4 + i * 0.75;
+      s.addShape(pptx.ShapeType.roundRect, { x: 0.8, y: yy, w: 0.55, h: 0.55, fill: { color: C.accent }, rectRadius: 0.1 });
+      s.addText(item[0], { x: 0.8, y: yy, w: 0.55, h: 0.55, fontSize: 14, color: C.white, align: 'center', valign: 'middle', bold: true, fontFace: 'Arial' });
+      s.addText(item[1], { x: 1.55, y: yy, w: 5, h: 0.32, fontSize: 12, color: C.white, bold: true, fontFace: 'Arial' });
+      s.addText(item[2], { x: 1.55, y: yy + 0.3, w: 5, h: 0.25, fontSize: 8, color: C.muted, fontFace: 'Arial' });
+    });
+    addFooter(s, '02');
+
+    // =============================================
+    // SLIDE 3: 7 PERMASALAHAN
+    // =============================================
+    setProgress(16);
+    s = pptx.addSlide();
+    sectionTitle(s, '7 Permasalahan UI/UX Steam', 'STEP 1', C.accent);
+    const probs = [
+      'Navigasi fitur terlalu kompleks — pengguna baru kebingungan',
+      'Sistem pencarian kurang efektif — hanya untuk cari game',
+      'Community & Profile kurang modern — tampilan "jadul"',
+      'Fitur Chat belum optimal — tidak konsisten di berbagai lokasi',
+      'Steam Guard kurang praktis — proses login merepotkan',
+      'Overlay Web Browser kurang nyaman — berat & tidak responsif',
+      'Keterlambatan sinkronisasi Steam Cloud — delay saat save progress',
+    ];
+    probs.forEach((p, i) => {
+      const col = i < 4 ? 0 : 1;
+      const row = i < 4 ? i : i - 4;
+      const xx = 0.8 + col * 6.2;
+      const yy = 1.3 + row * 1.2;
+      const ww = col === 0 && i === 3 ? 11.5 : 5.8;
+      addCard(s, xx, yy, ww, 1.0, { text: '⚠  ' + p, fontSize: 9, color: C.text });
+    });
+    addFooter(s, '03');
+
+    // =============================================
+    // SLIDE 4: USER GOALS & MOTIVASI
+    // =============================================
+    setProgress(20);
+    s = pptx.addSlide();
+    sectionTitle(s, 'User Goals & Motivasi', 'STEP 1', C.accent);
+    // Goals
+    bulletCard(s, 0.8, 1.3, 5.8, 2.8, '🎯  Tujuan Utama Pengguna', [
+      'Mengunduh & memainkan game dalam satu platform',
+      'Mencari game melalui sistem pencarian',
+      'Melihat & mengelola koleksi di Library',
+      'Pembaruan game otomatis tanpa proses rumit',
+      'Berkomunikasi & bermain bersama teman',
+    ]);
+    // Motivasi
+    bulletCard(s, 6.8, 1.3, 5.8, 2.8, '❤  Motivasi Pengguna', [
+      'Hiburan — kesenangan melalui bermain game',
+      'Kemudahan Akses — satu aplikasi untuk semua game',
+      'Interaksi Sosial — berinteraksi dengan pemain lain',
+      'Ekspresi Identitas — kelola profil, achievement, koleksi',
+    ], C.sale);
+    // Situasi
+    addCard(s, 0.8, 4.3, 11.8, 2.0, { text: '📋  Situasi User saat Menghadapi Masalah:\nPengguna kebingungan saat mencari fitur tertentu (library, profile, friends, pengaturan). Banyaknya menu membuat pengguna harus membuka beberapa menu terlebih dahulu. Steam Guard dan sistem pencarian yang belum membantu menambah frustrasi. Delay pada Steam Cloud menimbulkan kekhawatiran kehilangan data progress game.', fontSize: 9, color: C.text });
+    addFooter(s, '04');
+
+    // =============================================
+    // SLIDE 5: USER PERSONA
+    // =============================================
+    setProgress(24);
+    s = pptx.addSlide();
+    sectionTitle(s, 'User Persona', 'STEP 1', '9C27B0');
+    // Persona 1
+    s.addShape(pptx.ShapeType.roundRect, { x: 0.8, y: 1.3, w: 5.8, h: 5.2, fill: { color: C.card }, rectRadius: 0.2, line: { color: C.accent, width: 1 } });
+    s.addText('⚡  The Active Tracker', { x: 1, y: 1.4, w: 5, h: 0.35, fontSize: 14, color: C.accent, bold: true, fontFace: 'Arial' });
+    s.addText('Pengguna Aktif  •  18–22 tahun  •  Mahasiswa', { x: 1, y: 1.75, w: 5, h: 0.25, fontSize: 8, color: C.muted, fontFace: 'Arial' });
+    s.addText([
+      { text: 'Frekuensi: ', options: { bold: true, color: C.accent, fontSize: 9 } },
+      { text: 'Setiap hari\n', options: { color: C.text, fontSize: 9 } },
+      { text: 'Device: ', options: { bold: true, color: C.accent, fontSize: 9 } },
+      { text: 'Laptop, PC Desktop, Smartphone\n', options: { color: C.text, fontSize: 9 } },
+      { text: 'Goals: ', options: { bold: true, color: C.accent, fontSize: 9 } },
+      { text: 'Bermain game, memantau wishlist, proyek\n\n', options: { color: C.text, fontSize: 9 } },
+      { text: 'Pain Points:\n', options: { bold: true, color: C.sale, fontSize: 9 } },
+      { text: '• Steam Cloud delay sinkronisasi\n• Visual profil terlalu sederhana\n• Overlay berat & kurang nyaman\n\n', options: { color: C.muted, fontSize: 8 } },
+      { text: 'Kebutuhan:\n', options: { bold: true, color: '8BC34A', fontSize: 9 } },
+      { text: '• Sinkronisasi data instan tanpa delay\n• Tampilan profil estetik & modern', options: { color: C.muted, fontSize: 8 } },
+    ], { x: 1, y: 2.1, w: 5.3, h: 4.2, fontFace: 'Arial', valign: 'top', lineSpacingMultiple: 1.25 });
+    // Persona 2
+    s.addShape(pptx.ShapeType.roundRect, { x: 6.8, y: 1.3, w: 5.8, h: 5.2, fill: { color: C.card }, rectRadius: 0.2, line: { color: C.sale, width: 1 } });
+    s.addText('🎲  The Casual User', { x: 7, y: 1.4, w: 5, h: 0.35, fontSize: 14, color: C.sale, bold: true, fontFace: 'Arial' });
+    s.addText('Pengguna Kasual  •  18–22 tahun  •  Mahasiswa', { x: 7, y: 1.75, w: 5, h: 0.25, fontSize: 8, color: C.muted, fontFace: 'Arial' });
+    s.addText([
+      { text: 'Frekuensi: ', options: { bold: true, color: C.sale, fontSize: 9 } },
+      { text: 'Jarang / beberapa kali seminggu\n', options: { color: C.text, fontSize: 9 } },
+      { text: 'Device: ', options: { bold: true, color: C.sale, fontSize: 9 } },
+      { text: 'Laptop\n', options: { color: C.text, fontSize: 9 } },
+      { text: 'Goals: ', options: { bold: true, color: C.sale, fontSize: 9 } },
+      { text: 'Berinteraksi di komunitas, cari game baru\n\n', options: { color: C.text, fontSize: 9 } },
+      { text: 'Pain Points:\n', options: { bold: true, color: C.sale, fontSize: 9 } },
+      { text: '• Community jadul, chat perlu peningkatan\n• Navigasi panjang, sulit temukan menu\n• Web browser overlay kurang responsif\n\n', options: { color: C.muted, fontSize: 8 } },
+      { text: 'Kebutuhan:\n', options: { bold: true, color: '8BC34A', fontSize: 9 } },
+      { text: '• Fitur komunikasi (chat) yang lancar\n• Navigasi yang to-the-point', options: { color: C.muted, fontSize: 8 } },
+    ], { x: 7, y: 2.1, w: 5.3, h: 4.2, fontFace: 'Arial', valign: 'top', lineSpacingMultiple: 1.25 });
+    addFooter(s, '05');
+
+    // =============================================
+    // SLIDE 6: HASIL SURVEI
+    // =============================================
+    setProgress(28);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Hasil Survei Pengguna', 'STEP 1', '4C6B22');
+    // Stats
+    [['10', 'Responden'], ['90%', 'Mahasiswa/ Pelajar'], ['70%', 'Pengguna Aktif']].forEach((st, i) => {
+      const xx = 0.8 + i * 4.2;
+      s.addShape(pptx.ShapeType.roundRect, { x: xx, y: 1.3, w: 3.8, h: 1.2, fill: { color: C.card }, rectRadius: 0.15 });
+      s.addText(st[0], { x: xx, y: 1.35, w: 3.8, h: 0.7, fontSize: 28, color: C.accent, align: 'center', bold: true, fontFace: 'Arial' });
+      s.addText(st[1], { x: xx, y: 2.0, w: 3.8, h: 0.35, fontSize: 9, color: C.muted, align: 'center', fontFace: 'Arial' });
+    });
+    // Freq bars
+    s.addText('Frekuensi Penggunaan Steam', { x: 0.8, y: 2.8, w: 5, h: 0.35, fontSize: 11, color: C.white, bold: true, fontFace: 'Arial' });
+    const freqData = [['Setiap Hari', 40], ['Beberapa kali seminggu', 30], ['Jarang', 20], ['Beberapa kali sebulan', 10]];
+    freqData.forEach((f, i) => {
+      const yy = 3.2 + i * 0.55;
+      s.addText(f[0], { x: 0.8, y: yy, w: 3.5, h: 0.35, fontSize: 8, color: C.text, fontFace: 'Arial' });
+      s.addText(f[1] + '%', { x: 4.3, y: yy, w: 0.8, h: 0.35, fontSize: 8, color: C.accent, align: 'right', bold: true, fontFace: 'Arial' });
+      s.addShape(pptx.ShapeType.roundRect, { x: 5.2, y: yy + 0.1, w: f[1] * 0.07, h: 0.15, fill: { color: C.accent }, rectRadius: 0.07 });
+    });
+    // Fitur tags
+    s.addText('Fitur Paling Sering Digunakan', { x: 6.8, y: 2.8, w: 5, h: 0.35, fontSize: 11, color: C.white, bold: true, fontFace: 'Arial' });
+    const tags = ['Pencarian & Wishlist', 'Library', 'Store', 'Download', 'Filter', 'Diskon & Event'];
+    tags.forEach((t, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      addTag(s, t, C.accent, 6.8 + col * 3.2, 3.3 + row * 0.5);
+    });
+    // Kendala
+    addCard(s, 0.8, 5.3, 11.8, 1.2, { text: '📋  Kendala Utama: Fitur chat perlu peningkatan • Community kurang modern • Edit Profile & overlay perlu dikembangkan • Navigasi kurang langsung • Profile terlalu sederhana untuk pamer achievement', fontSize: 9, color: C.text });
+    addFooter(s, '06');
+
+    // =============================================
+    // SLIDE 7: PROSES BISNIS 6 FASE
+    // =============================================
+    setProgress(32);
+    s = pptx.addSlide();
+    sectionTitle(s, '6 Fase Proses Bisnis Steam', 'STEP 2', '4C6B22');
+    const phases = [
+      ['1', 'Registrasi &\nAutentikasi', 'Unduh → Registrasi → Verifikasi email → Login Steam Guard → Validasi'],
+      ['2', 'Pencarian &\nDiscovery', 'Buka Store → Search/Filter/Kategori → Baca detail → Bandingkan harga'],
+      ['3', 'Pembelian\nGame', 'Keranjang/Beli langsung → Pilih metode bayar → Konfirmasi → Masuk Library'],
+      ['4', 'Download &\nInstalasi', 'Library → Install → Pilih lokasi → Download CDN → Verifikasi file'],
+      ['5', 'Bermain &\nManajemen', 'Play → Catat jam main → Overlay → Update otomatis → Tulis ulasan'],
+      ['6', 'Akun &\nSosial', 'Atur profil → Teman/Grup → Workshop → Marketplace → Refund'],
+    ];
+    phases.forEach((p, i) => {
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      const xx = 0.8 + col * 4.2;
+      const yy = 1.3 + row * 2.9;
+      s.addShape(pptx.ShapeType.roundRect, { x: xx, y: yy, w: 3.8, h: 2.6, fill: { color: C.card }, rectRadius: 0.15, line: { color: C.accent, width: 0.5 } });
+      s.addShape(pptx.ShapeType.ellipse, { x: xx + 0.15, y: yy + 0.15, w: 0.45, h: 0.45, fill: { color: C.accent } });
+      s.addText(p[0], { x: xx + 0.15, y: yy + 0.15, w: 0.45, h: 0.45, fontSize: 14, color: C.white, align: 'center', valign: 'middle', bold: true, fontFace: 'Arial' });
+      s.addText(p[1], { x: xx + 0.7, y: yy + 0.15, w: 2.9, h: 0.6, fontSize: 11, color: C.white, bold: true, fontFace: 'Arial', valign: 'top' });
+      s.addText(p[2], { x: xx + 0.15, y: yy + 0.9, w: 3.5, h: 1.5, fontSize: 8, color: C.muted, fontFace: 'Arial', valign: 'top', lineSpacingMultiple: 1.3 });
+    });
+    addFooter(s, '07');
+
+    // =============================================
+    // SLIDE 8: REQUIREMENT SISTEM
+    // =============================================
+    setProgress(36);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Requirement Sistem — 14 Fungsi', 'STEP 2', C.sale);
+    const reqs = [
+      ['1', 'Registrasi & Login', 'Autentikasi + Steam Guard'],
+      ['2', 'Pencarian Game', 'Mesin pencari multi-kriteria'],
+      ['3', 'Detail Game', 'Info lengkap game'],
+      ['4', 'Keranjang Belanja', 'Manajemen item beli'],
+      ['5', 'Pembayaran', 'Payment gateway multi-metode'],
+      ['6', 'Manajemen Library', 'Manajemen koleksi game'],
+      ['7', 'Download & Install', 'Steam CDN'],
+      ['8', 'Update Otomatis', 'Patch management'],
+      ['9', 'Ulasan & Rating', 'Review terverifikasi'],
+      ['10', 'Profil & Sosial', 'Pertemanan & profil publik'],
+      ['11', 'Wishlist', 'Daftar keinginan + notifikasi'],
+      ['12', 'Steam Wallet', 'Dompet digital'],
+      ['13', 'Refund', 'Pengembalian dana otomatis'],
+      ['14', 'Steam Workshop', 'Konten buatan komunitas'],
+    ];
+    // Table
+    const tableRows = [
+      [{ text: 'No', options: { bold: true, color: C.white, fill: { color: C.accent }, fontSize: 7 } },
+       { text: 'Fungsi Bisnis', options: { bold: true, color: C.white, fill: { color: C.accent }, fontSize: 7 } },
+       { text: 'Requirement Sistem', options: { bold: true, color: C.white, fill: { color: C.accent }, fontSize: 7 } }]
+    ];
+    reqs.forEach(r => {
+      tableRows.push([
+        { text: r[0], options: { fontSize: 7, color: C.text } },
+        { text: r[1], options: { fontSize: 7, color: C.text, bold: true } },
+        { text: r[2], options: { fontSize: 7, color: C.muted } },
+      ]);
+    });
+    s.addTable(tableRows, {
+      x: 0.8, y: 1.3, w: 11.8,
+      colW: [0.6, 3.5, 7.7],
+      rowH: [0.3, ...reqs.map(() => 0.32)],
+      border: { type: 'solid', pt: 0.5, color: '3A4F5E' },
+      fontFace: 'Arial',
+      autoPage: false,
+    });
+    addFooter(s, '08');
+
+    // =============================================
+    // SLIDE 9: MENTAL MODEL
+    // =============================================
+    setProgress(40);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Mental Model Pengguna', 'STEP 3', '9C27B0');
+    const models = [
+      ['🏪', 'Toko Digital', 'Seperti mal digital — ada etalase, promo musiman (sale), kasir (checkout)'],
+      ['📚', 'Lemari / Rak Game', 'Library = koleksi pribadi yang tersimpan permanen di "awan"'],
+      ['👥', 'Jejaring Sosial Gaming', 'Profil, teman, grup, forum — seperti media sosial khusus gamer'],
+      ['🖥', 'Platform Tunggal', 'Satu tempat untuk semua kebutuhan gaming — beli, download, main, update, sosial'],
+    ];
+    models.forEach((m, i) => {
+      const xx = 0.8 + (i % 2) * 6.2;
+      const yy = 1.3 + Math.floor(i / 2) * 1.5;
+      addCard(s, xx, yy, 5.8, 1.3, {});
+      s.addText(m[0] + '  ' + m[1], { x: xx + 0.15, y: yy + 0.1, w: 5.5, h: 0.35, fontSize: 11, color: C.white, bold: true, fontFace: 'Arial' });
+      s.addText(m[2], { x: xx + 0.15, y: yy + 0.5, w: 5.5, h: 0.7, fontSize: 8, color: C.muted, fontFace: 'Arial', valign: 'top' });
+    });
+    // Activity table
+    s.addText('Aktivitas vs Pain Point', { x: 0.8, y: 4.5, w: 5, h: 0.35, fontSize: 11, color: C.white, bold: true, fontFace: 'Arial' });
+    const actRows = [
+      [{ text: 'Aktivitas', options: { bold: true, color: C.white, fill: { color: C.accent }, fontSize: 7 } },
+       { text: 'Tujuan', options: { bold: true, color: C.white, fill: { color: C.accent }, fontSize: 7 } },
+       { text: 'Pain Point', options: { bold: true, color: C.white, fill: { color: C.accent }, fontSize: 7 } }]
+    ];
+    [
+      ['Mencari game', 'Menemukan game sesuai minat', 'Hasil terlalu banyak, filter kurang intuitif'],
+      ['Membeli game', 'Akses dengan harga terjangkau', 'Checkout panjang, harga USD membingungkan'],
+      ['Download & install', 'Memainkan game segera', 'Download lambat, tidak ada jadwal unduh'],
+      ['Mengelola library', 'Akses mudah ke semua game', 'Berantakan, sulit cari game spesifik'],
+      ['Berinteraksi sosial', 'Main bareng & bagikan pencapaian', 'Invite sulit, notifikasi berlebihan'],
+    ].forEach(r => {
+      actRows.push(r.map(t => ({ text: t, options: { fontSize: 7, color: C.text } })));
+    });
+    s.addTable(actRows, { x: 0.8, y: 4.9, w: 11.8, colW: [2.5, 3.5, 5.8], rowH: [0.28, ...Array(5).fill(0.32)], border: { type: 'solid', pt: 0.5, color: '3A4F5E' }, fontFace: 'Arial', autoPage: false });
+    addFooter(s, '09');
+
+    // =============================================
+    // SLIDE 10: HTA
+    // =============================================
+    setProgress(44);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Hierarchical Task Analysis (HTA)', 'STEP 3', '4C6B22');
+    s.addText('Goal: Membeli dan memainkan game di Steam — 5 Task utama secara sekuensial', { x: 0.8, y: 1.15, w: 10, h: 0.3, fontSize: 9, color: C.muted, fontFace: 'Arial' });
+    const htaTasks = [
+      ['Task 1: Membuat / Login Akun', 'Plan: jika belum punya → 1.1, jika sudah → 1.2', '1.1 Registrasi: Buka Steam → Buat Akun → Email → Verifikasi → Username/Password → Data\n1.2 Login: Username/Password → Steam Guard → Login'],
+      ['Task 2: Mencari & Memilih Game', 'Plan: pilih 2.1/2.2/2.3, lalu 2.4', '2.1 Pencarian Langsung → 2.2 Jelajahi Toko → 2.3 Rekomendasi & Wishlist → 2.4 Baca Detail Game'],
+      ['Task 3: Membeli Game', 'Plan: 3.1, pilih 3.2/3.3, lalu 3.4 & 3.5', '3.1 Tambah ke Keranjang → 3.2 Beli Langsung / 3.3 Checkout → 3.4 Pilih Metode Bayar → 3.5 Konfirmasi'],
+      ['Task 4: Download & Instalasi', 'Plan: 4.1, 4.2, 4.3 berurutan; 4.4 opsional', '4.1 Buka Library → 4.2 Mulai Instalasi → 4.3 Monitor Download → 4.4 Konfigurasi Opsional'],
+      ['Task 5: Main & Kelola Game', 'Plan: 5.1; lalu 5.2, 5.3, atau 5.4', '5.1 Launch Game → 5.2 Steam Overlay (Shift+Tab) → 5.3 Manajemen Update → 5.4 Menulis Ulasan'],
+    ];
+    htaTasks.forEach((t, i) => {
+      const yy = 1.55 + i * 1.05;
+      s.addShape(pptx.ShapeType.roundRect, { x: 0.8, y: yy, w: 11.8, h: 0.95, fill: { color: C.card }, rectRadius: 0.12 });
+      s.addText(t[0], { x: 0.95, y: yy + 0.05, w: 5, h: 0.25, fontSize: 10, color: C.white, bold: true, fontFace: 'Arial' });
+      s.addText(t[1], { x: 6, y: yy + 0.05, w: 6.4, h: 0.25, fontSize: 7, color: C.accent, fontFace: 'Arial', align: 'right' });
+      s.addText(t[2], { x: 0.95, y: yy + 0.32, w: 11.4, h: 0.58, fontSize: 8, color: C.muted, fontFace: 'Arial', valign: 'top' });
+    });
+    addFooter(s, '10');
+
+    // =============================================
+    // SLIDE 11: CONCEPTUAL MODEL
+    // =============================================
+    setProgress(48);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Conceptual Model — 4 Zona Utama', 'STEP 3', C.yellow);
+    const zones = [
+      ['🏪 ZONA 1: STORE', C.accent, 'Etalase game → Halaman detail → Keranjang → Checkout → Konfirmasi'],
+      ['📚 ZONA 2: LIBRARY', C.success, 'Daftar game (rak virtual) → Status Installed/Not/Updating → Install/Play/Manage'],
+      ['👥 ZONA 3: KOMUNITAS', C.sale, 'Profil & Teman → Grup & Workshop → Ulasan & Forum'],
+      ['👤 ZONA 4: AKUN & WALLET', C.purple, 'Steam Wallet → Histori transaksi & Refund → Pengaturan privasi & keamanan'],
+    ];
+    zones.forEach((z, i) => {
+      const yy = 1.3 + i * 1.15;
+      s.addShape(pptx.ShapeType.roundRect, { x: 0.8, y: yy, w: 5.5, h: 1.0, fill: { color: C.card }, rectRadius: 0.12 });
+      s.addShape(pptx.ShapeType.rect, { x: 0.8, y: yy, w: 0.08, h: 1.0, fill: { color: z[1] } });
+      s.addText(z[0], { x: 1.05, y: yy + 0.05, w: 5, h: 0.3, fontSize: 10, color: z[1], bold: true, fontFace: 'Arial' });
+      s.addText(z[2], { x: 1.05, y: yy + 0.4, w: 5, h: 0.5, fontSize: 8, color: C.muted, fontFace: 'Arial', valign: 'top' });
+    });
+    // Metafor table
+    s.addText('Metafor & Analogi Utama', { x: 6.8, y: 1.3, w: 5, h: 0.35, fontSize: 11, color: C.white, bold: true, fontFace: 'Arial' });
+    const metRows = [
+      [{ text: 'Metafor', options: { bold: true, color: C.white, fill: { color: C.accent }, fontSize: 7 } },
+       { text: 'Objek Sistem', options: { bold: true, color: C.white, fill: { color: C.accent }, fontSize: 7 } },
+       { text: 'Representasi', options: { bold: true, color: C.white, fill: { color: C.accent }, fontSize: 7 } }]
+    ];
+    [['Toko Digital', 'Steam Store', '"Berbelanja" game seperti di mall'], ['Rak Buku', 'Steam Library', 'Koleksi tersusun seperti buku'], ['Keranjang', 'Cart/Wishlist', '"Memasukkan" game sebelum bayar'], ['Dompet Digital', 'Steam Wallet', 'Saldo isi & pakai seperti e-wallet'], ['Papan Komunitas', 'Reviews & Forums', 'Tempat berbagi pendapat dan info'], ['Kartu Nama', 'Steam Profile', 'Identitas sosial gaming']].forEach(r => {
+      metRows.push(r.map(t => ({ text: t, options: { fontSize: 7, color: C.text } })));
+    });
+    s.addTable(metRows, { x: 6.8, y: 1.7, w: 5.8, colW: [1.5, 1.5, 2.8], rowH: [0.28, ...Array(6).fill(0.35)], border: { type: 'solid', pt: 0.5, color: '3A4F5E' }, fontFace: 'Arial', autoPage: false });
+    addFooter(s, '11');
+
+    // =============================================
+    // SLIDE 12: STYLE GUIDE
+    // =============================================
+    setProgress(52);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Design Standard & Style Guide', 'STEP 3', C.yellow);
+    // Colors
+    s.addText('Color Palette', { x: 0.8, y: 1.3, w: 4, h: 0.35, fontSize: 11, color: C.white, bold: true, fontFace: 'Arial' });
+    const colors = [
+      ['#1B2838', 'Primary BG', 'Kenyamanan visual'],
+      ['#2A475E', 'Secondary BG', 'Hierarki visual'],
+      ['#1A9FFF', 'Accent / CTA', 'Focal point'],
+      ['#4C6B22', 'Success', 'Status positif'],
+      ['#FF4500', 'Alert / Sale', 'Perhatian promo'],
+      ['#C6D4DF', 'Text Primary', 'Kontras optimal'],
+    ];
+    colors.forEach((c, i) => {
+      const yy = 1.7 + i * 0.5;
+      s.addShape(pptx.ShapeType.roundRect, { x: 0.8, y: yy, w: 0.5, h: 0.4, fill: { color: c[0].replace('#', '') }, rectRadius: 0.08 });
+      s.addText(c[1], { x: 1.5, y: yy, w: 2, h: 0.2, fontSize: 8, color: C.white, bold: true, fontFace: 'Arial' });
+      s.addText(c[2], { x: 1.5, y: yy + 0.18, w: 3, h: 0.2, fontSize: 7, color: C.muted, fontFace: 'Arial' });
+    });
+    // Typography
+    s.addText('Tipografi', { x: 5, y: 1.3, w: 3, h: 0.35, fontSize: 11, color: C.white, bold: true, fontFace: 'Arial' });
+    const typo = [
+      ['Heading Utama', '24-32px Bold'],
+      ['Heading Sekunder', '18-22px SemiBold'],
+      ['Body Text', '14-16px Regular'],
+      ['Label & Metadata', '11-13px Regular'],
+    ];
+    typo.forEach((t, i) => {
+      const yy = 1.7 + i * 0.55;
+      s.addShape(pptx.ShapeType.roundRect, { x: 5, y: yy, w: 3.5, h: 0.45, fill: { color: C.card }, rectRadius: 0.08 });
+      s.addText(t[0], { x: 5.15, y: yy, w: 2, h: 0.25, fontSize: 9 - i, color: C.white, bold: true, fontFace: 'Arial' });
+      s.addText(t[1], { x: 5.15, y: yy + 0.22, w: 3.2, h: 0.2, fontSize: 7, color: C.muted, fontFace: 'Arial' });
+    });
+    // Principles
+    s.addText('Prinsip Desain', { x: 9, y: 1.3, w: 3.5, h: 0.35, fontSize: 11, color: C.white, bold: true, fontFace: 'Arial' });
+    ['Konsistensi Visual', 'Dark Theme Default', 'Progressive Disclosure', 'Feedback Langsung', 'Affordance Jelas', 'Error Prevention', 'User Control & Freedom'].forEach((p, i) => {
+      const yy = 1.7 + i * 0.42;
+      addTag(s, p, C.accent, 9, yy);
+    });
+    // UI Components note
+    addCard(s, 0.8, 4.8, 11.8, 1.7, { text: 'Komponen UI: Tombol CTA (bg #1A9FFF, hover darken) → Game Card (thumbnail 16:9, hover border) → Navigasi (horizontal, ikon+label, aktif=biru) → Progress Bar (horizontal, kecepatan+estimasi) → Search Bar (full-width, auto-suggest) → Modal (overlay gelap 70%, dialog center) → Badge (pill shape, warna kontras)', fontSize: 9, color: C.text });
+    addFooter(s, '12');
+
+    // =============================================
+    // SLIDE 13: PERBAIKAN NAVIGASI
+    // =============================================
+    setProgress(56);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Perbaikan Sistem Navigasi', 'STEP 4 & 5', '4C6B22');
+    beforeAfter(s, 1.3,
+      'SEBELUM', 'Hamburger menu & submenu berlapis\nEdit Profile tersembunyi\nSearch bar hanya untuk cari game\nTidak ada breadcrumb\nSteam Guard & Wishlist sulit diakses',
+      'SESUDAH', 'Flat navigation bar — 7 item selalu terlihat\nEdit Profile di dropdown Profil (2 klik)\nSearch bar global (game + fitur)\nBreadcrumb navigation di halaman dalam\nSemua fitur penting 1 klik dari nav bar'
+    );
+    // Nav items
+    s.addText('Navigation Bar Utama (7 Item)', { x: 0.8, y: 2.5, w: 5, h: 0.35, fontSize: 11, color: C.white, bold: true, fontFace: 'Arial' });
+    const navItems = ['Beranda', 'Store', 'Library', 'Community', 'Chat', 'Notifikasi', 'Profil ▾'];
+    navItems.forEach((n, i) => {
+      const xx = 0.8 + i * 1.75;
+      const isBeranda = i === 0;
+      s.addShape(pptx.ShapeType.roundRect, { x: xx, y: 2.95, w: 1.55, h: 0.45, fill: { color: isBeranda ? C.accent : C.card }, rectRadius: 0.1, line: { color: isBeranda ? C.accent : '3A4F5E', width: 0.5 } });
+      s.addText(n, { x: xx, y: 2.95, w: 1.55, h: 0.45, fontSize: 8, color: isBeranda ? C.white : C.text, align: 'center', valign: 'middle', fontFace: 'Arial', bold: isBeranda });
+    });
+    // Dropdown
+    s.addText('Dropdown Sub-Menu Profil', { x: 0.8, y: 3.6, w: 5, h: 0.35, fontSize: 11, color: C.white, bold: true, fontFace: 'Arial' });
+    const dropdown = ['Lihat Profil', 'Edit Profil', 'Inventaris', 'Steam Guard', 'Pengaturan Akun', 'Keluar'];
+    dropdown.forEach((d, i) => {
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      const xx = 0.8 + col * 4;
+      const yy = 4.0 + row * 0.45;
+      s.addText('→  ' + d, { x: xx, y: yy, w: 3.5, h: 0.35, fontSize: 9, color: i === 5 ? C.sale : C.text, fontFace: 'Arial' });
+    });
+    addFooter(s, '13');
+
+    // =============================================
+    // SLIDE 14: TIPE WINDOWS
+    // =============================================
+    setProgress(60);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Penentuan 6 Tipe Windows', 'STEP 4 & 5', C.yellow);
+    const wins = [
+      ['PRIMARY WINDOW', C.accent, 'Selalu aktif, tidak dapat ditutup', 'Store / Beranda, Library, Community Hub', 'Inti platform, menutup = keluar Steam'],
+      ['SECONDARY WINDOW', C.accent, 'Dibuka dari Primary, dapat ditutup', 'Detail Game, Profil Pengguna, Forum', 'Kembali ke Primary mudah setelah lihat detail'],
+      ['DIALOG BOX', C.sale, 'Memerlukan respons eksplisit', 'Konfirmasi Pembelian, Steam Guard, Uninstall', 'Nielsen #5: Error Prevention'],
+      ['TOAST NOTIFICATION', C.success, 'Otomatis, singkat, auto-dismiss', 'Download selesai, Teman online, Update', 'Tidak mengganggu aktivitas pengguna'],
+      ['OVERLAY WINDOW', C.purple, 'Di atas konten game (Shift+Tab)', 'Overlay Chat, Web Browser, Screenshot', 'Akses fitur tanpa keluar dari game'],
+      ['MODAL DIALOG', C.yellow, 'Memblokir interaksi background', 'Edit Profile, Pengaturan Akun, Refund', 'Fokus penuh, cegah kesalahan tidak sengaja'],
+    ];
+    wins.forEach((w, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const xx = 0.8 + col * 6.2;
+      const yy = 1.3 + row * 1.8;
+      s.addShape(pptx.ShapeType.roundRect, { x: xx, y: yy, w: 5.8, h: 1.6, fill: { color: C.card }, rectRadius: 0.15 });
+      s.addText(w[0], { x: xx + 0.15, y: yy + 0.08, w: 5.5, h: 0.25, fontSize: 8, color: w[1], bold: true, fontFace: 'Arial' });
+      s.addText(w[2], { x: xx + 0.15, y: yy + 0.33, w: 5.5, h: 0.22, fontSize: 9, color: C.white, bold: true, fontFace: 'Arial' });
+      s.addText(w[3], { x: xx + 0.15, y: yy + 0.55, w: 5.5, h: 0.4, fontSize: 8, color: C.text, fontFace: 'Arial', valign: 'top' });
+      s.addText('→ ' + w[4], { x: xx + 0.15, y: yy + 1.0, w: 5.5, h: 0.4, fontSize: 7, color: C.muted, fontFace: 'Arial', italic: true, valign: 'top' });
+    });
+    addFooter(s, '14');
+
+    // =============================================
+    // SLIDE 15: MOCKUP OVERVIEW
+    // =============================================
+    setProgress(64);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Mock Up 4 Halaman Utama', 'STEP 4 & 5', '4C6B22');
+    const mockups = [
+      ['HALAMAN STORE', ['Search bar prominen di bawah nav bar', 'Hero banner diperbesar + CTA jelas', 'Grid game card: thumbnail, judul, harga, badge', 'Filter sidebar kiri (collapsible)', 'Progressive Disclosure pada hover']],
+      ['HALAMAN LIBRARY', ['Pencarian & pengelolaan koleksi dipermudah', 'Status game jelas (Installed/Not Installed)', 'Toggle view list/grid', 'Progress bar inline untuk download', 'Badge berwarna untuk indikator status']],
+      ['HALAMAN PROFILE', ['Achievement showcase menonjol (4-grid)', 'Banner dapat dikustomisasi', 'Edit Profile akses cepat dari dropdown', 'Gamification elements untuk engagement', 'User Control & Freedom (Nielsen #3)']],
+      ['FITUR CHAT', ['Tampilan dua panel (daftar + isi chat)', 'Dukungan emoji, sticker, GIF', 'Status real-time (hijau/kuning/abu-abu/biru)', 'Info "sedang main game apa"', 'Mengikuti pola WhatsApp/Telegram']],
+    ];
+    mockups.forEach((m, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const xx = 0.8 + col * 6.2;
+      const yy = 1.3 + row * 2.8;
+      addCard(s, xx, yy, 5.8, 2.6, {});
+      s.addText(m[0], { x: xx + 0.15, y: yy + 0.08, w: 5.5, h: 0.3, fontSize: 10, color: C.accent, bold: true, fontFace: 'Arial' });
+      const bp = m[1].map(b => ({ text: '•  ' + b, options: { fontSize: 8, color: C.text, lineSpacingMultiple: 1.3 } }));
+      s.addText(bp, { x: xx + 0.15, y: yy + 0.42, w: 5.5, h: 2.0, fontFace: 'Arial', valign: 'top' });
+    });
+    addFooter(s, '15');
+
+    // =============================================
+    // SLIDE 16: JUSTIFIKASI STEP 4&5
+    // =============================================
+    setProgress(68);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Justifikasi Perubahan Desain', 'STEP 4 & 5', C.yellow);
+    const justs45 = [
+      ['Navigasi → Flat Nav Bar', 'Nielsen #6: Recognition over Recall — Pengguna tidak perlu mengingat lokasi fitur. Visible navigation mengurangi waktu pencarian. Nielsen #1: Visibility of System Status — Item aktif ditandai biru.'],
+      ['Search Bar Global', 'Nielsen #7: Flexibility and Efficiency of Use — Akselerator untuk pengguna berpengalaman (ketik langsung), pengguna baru tetap pakai navigasi visual. Memenuhi kebutuhan kedua persona.'],
+      ['Profile → Achievement Showcase', 'Gamification in UX — Memanfaatkan elemen game untuk meningkatkan engagement. User Control & Freedom (Nielsen #3) — Kendali penuh atas identitas digital.'],
+      ['Chat → Conversational UI', 'Material Design: Conversational UI — Antarmuka percakapan alami & ekspresif. Nielsen #4: Consistency — Menyatukan chat dari berbagai lokasi ke satu tampilan terpadu.'],
+      ['Tipe Windows → Konsistensi', 'Nielsen #5: Error Prevention — Modal Dialog cegah kesalahan tidak sengaja. Toast Notification mengurangi cognitive interruption. Overlay diperbaiki agar ringan & responsif.'],
+    ];
+    justs45.forEach((j, i) => {
+      const yy = 1.3 + i * 1.1;
+      addCard(s, 0.8, yy, 11.8, 1.0, {});
+      s.addText(j[0], { x: 0.95, y: yy + 0.05, w: 11.5, h: 0.25, fontSize: 10, color: C.white, bold: true, fontFace: 'Arial' });
+      s.addText(j[1], { x: 0.95, y: yy + 0.32, w: 11.5, h: 0.6, fontSize: 8, color: C.muted, fontFace: 'Arial', valign: 'top', lineSpacingMultiple: 1.2 });
+    });
+    addFooter(s, '16');
+
+    // =============================================
+    // SLIDE 17: PERANGKAT INTERAKSI
+    // =============================================
+    setProgress(72);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Perangkat Interaksi Input & Output', 'STEP 6 & 7', '4C6B22');
+    const intRows = [
+      [{ text: 'Halaman', options: { bold: true, color: C.white, fill: { color: C.accent }, fontSize: 7 } },
+       { text: 'Aktivitas', options: { bold: true, color: C.white, fill: { color: C.accent }, fontSize: 7 } },
+       { text: 'Input', options: { bold: true, color: C.white, fill: { color: C.accent }, fontSize: 7 } },
+       { text: 'Output', options: { bold: true, color: C.white, fill: { color: C.accent }, fontSize: 7 } }]
+    ];
+    [
+      ['Store', 'Browse game', 'Mouse (klik, scroll)', 'Monitor (visual grid)'],
+      ['Store', 'Pencarian', 'Keyboard (text) + autocomplete', 'Monitor (suggest)'],
+      ['Store', 'Filter', 'Mouse (klik checkbox)', 'Monitor (filter aktif)'],
+      ['Detail Game', 'Lihat screenshot', 'Mouse (klik thumbnail)', 'Monitor (media player)'],
+      ['Detail Game', 'Beli game', 'Mouse + Keyboard (data bayar)', 'Monitor + Audio (notif)'],
+      ['Profile', 'Edit profil', 'Keyboard + Mouse (klik edit)', 'Monitor (preview real-time)'],
+      ['Profile', 'Pilih achievement', 'Mouse (drag-and-drop)', 'Monitor (grid showcase)'],
+      ['Chat', 'Kirim pesan', 'Keyboard + Mouse/Enter', 'Monitor (chat bubble)'],
+      ['Chat', 'Voice call', 'Mikrofon + Kamera', 'Speaker/Headphone + Monitor'],
+      ['Chat', 'Notifikasi', 'Tidak ada (pasif)', 'Monitor (pop-up) + Speaker'],
+    ].forEach(r => {
+      intRows.push(r.map(t => ({ text: t, options: { fontSize: 7, color: C.text } })));
+    });
+    s.addTable(intRows, { x: 0.8, y: 1.3, w: 11.8, colW: [1.5, 2.5, 3.5, 4.3], rowH: [0.28, ...Array(10).fill(0.3)], border: { type: 'solid', pt: 0.5, color: '3A4F5E' }, fontFace: 'Arial', autoPage: false });
+    // Key points
+    [['CTA min. 44x44px', 'Standar target sentuh'], ['Keyboard Shortcut', 'Ctrl+F, Enter kirim'], ['Notifikasi Audio', 'Default on, bisa off']].forEach((k, i) => {
+      const xx = 0.8 + i * 4.2;
+      addCard(s, xx, 5.0, 3.8, 1.3, { text: k[0] + '\n' + k[1], fontSize: 9, color: C.text, align: 'center' });
+    });
+    addFooter(s, '17');
+
+    // =============================================
+    // SLIDE 18: OBJECT CONTROL UI
+    // =============================================
+    setProgress(75);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Object Control UI — 8 Kategori', 'STEP 6 & 7', C.yellow);
+    s.addText('3 Pilar:  Affordance  •  Consistency  •  Familiarity', { x: 0.8, y: 1.15, w: 10, h: 0.3, fontSize: 10, color: C.accent, bold: true, fontFace: 'Arial' });
+    const oc = [
+      ['Input Teks', 'Search bar, text area'],
+      ['Seleksi', 'Dropdown, checkbox, toggle'],
+      ['Kontrol Aksi', 'Tombol, ikon button'],
+      ['Kontrol Navigasi', 'Tab bar, sidebar'],
+      ['Display Info', 'Badge, card, progress bar'],
+      ['Kontainer', 'Modal, drawer, accordion'],
+      ['Kontrol Media', 'Carousel, upload'],
+      ['Kontrol Rentang', 'Slider harga'],
+    ];
+    oc.forEach((o, i) => {
+      const col = i % 4;
+      const row = Math.floor(i / 4);
+      const xx = 0.8 + col * 3.15;
+      const yy = 1.6 + row * 1.8;
+      addCard(s, xx, yy, 2.9, 1.5, { text: o[0] + '\n' + o[1], fontSize: 9, color: C.text, align: 'center' });
+    });
+    // Change summary
+    s.addText('Perubahan Utama per Halaman', { x: 0.8, y: 5.3, w: 11, h: 0.35, fontSize: 11, color: C.white, bold: true, fontFace: 'Arial' });
+    s.addText('Store: link teks → multi-select checkbox + range slider + card hover  |  Detail: ikon statis → badge berwarna + accordion DLC  |  Profile: context switching → inline editing + drag-and-drop  |  Chat: single-line → auto-expanding + 4 warna status', { x: 0.8, y: 5.7, w: 11.8, h: 0.7, fontSize: 8, color: C.muted, fontFace: 'Arial', lineSpacingMultiple: 1.3 });
+    addFooter(s, '18');
+
+    // =============================================
+    // SLIDE 19: JUSTIFIKASI STEP 6&7
+    // =============================================
+    setProgress(78);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Justifikasi Step 6 & 7', 'STEP 6 & 7', C.yellow);
+    const justs67 = [
+      ['Desktop-First Design', 'Steam = platform gaming desktop → Mouse & keyboard input utama. Hover overlay, shortcut keyboard, auto-expanding text area memanfaatkan presisi desktop. Sesuai WCAG 2.1 untuk kompatibilitas berbagai perangkat input termasuk keterbatasan motorik.'],
+      ['Notifikasi Audio — Multi-Channel', 'Saat bermain game, pengguna tidak selalu menatap layar penuh. Notifikasi suara memastikan pengguna tahu aktivitas baru. Mendukung Nielsen #1: Visibility of System Status — bukan hanya visual, tapi juga audio.'],
+      ['Affordance & Familiarity', 'Setiap control memiliki affordance jelas → pengguna tidak perlu menebak fungsi. Nielsen #6: Recognition over Recall. Mengacu pada Material Design 3 untuk komponen familiar, konsisten, dan feedback jelas.'],
+      ['Trade-off yang Diakui', 'Inline editing bisa membingungkan → Solusi: ikon pensil + perubahan kursor hover. Auto-expanding text area bisa terlalu besar → Solusi: batas maksimum tinggi. Pemilihan control selalu melibatkan trade-off kemudahan vs stabilitas.'],
+    ];
+    justs67.forEach((j, i) => {
+      const yy = 1.3 + i * 1.35;
+      addCard(s, 0.8, yy, 11.8, 1.2, {});
+      s.addText(j[0], { x: 0.95, y: yy + 0.05, w: 11.5, h: 0.28, fontSize: 11, color: C.white, bold: true, fontFace: 'Arial' });
+      s.addText(j[1], { x: 0.95, y: yy + 0.35, w: 11.5, h: 0.75, fontSize: 8, color: C.muted, fontFace: 'Arial', valign: 'top', lineSpacingMultiple: 1.3 });
+    });
+    addFooter(s, '19');
+
+    // =============================================
+    // SLIDE 20: STEP 8 - UX WRITING
+    // =============================================
+    setProgress(82);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Penulisan Teks & Pesan yang Baik', 'STEP 8', '4C6B22');
+    s.addText('5 Aspek:  Readability  •  Convey System Status  •  UI Control  •  User Task  •  Eksplorasi', { x: 0.8, y: 1.15, w: 11, h: 0.3, fontSize: 9, color: C.accent, bold: true, fontFace: 'Arial' });
+    beforeAfter(s, 1.6,
+      'Tombol "Add to Cart"', 'Teks generik tanpa info harga atau status ketersediaan',
+      'Tombol "Add to Cart — Rp 149.999"', 'Info harga + badge "In Stock" hijau langsung terlihat'
+    );
+    beforeAfter(s, 2.7,
+      'Status Download: progress bar saja', 'Tidak ada info kecepatan atau estimasi waktu',
+      '"45 MB/s • ~3 menit tersisa"', 'Real-time, mengurangi kecemasan menunggu'
+    );
+    beforeAfter(s, 3.8,
+      'Error: "Login failed"', 'Sangat singkat, tidak ada petunjuk solusi',
+      '"Password salah. Coba lagi atau klik Lupa Password."', 'Ada petunjuk solusi yang jelas'
+    );
+    beforeAfter(s, 4.9,
+      'Library: "All Games", "Recent"', 'Terlalu singkat, tidak informatif',
+      '"Semua Game (247)", "Baru Dimainkan"', 'Dengan jumlah item, lebih informatif'
+    );
+    addFooter(s, '20');
+
+    // =============================================
+    // SLIDE 21: STEP 9 - FEEDBACK
+    // =============================================
+    setProgress(85);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Feedback, Guidance & Assistance', 'STEP 9', C.yellow);
+    s.addText('5 Aspek:  Operation Time  •  Error Prevention  •  Detection & Correction  •  Assistance  •  Eksplorasi', { x: 0.8, y: 1.15, w: 11, h: 0.3, fontSize: 9, color: C.accent, bold: true, fontFace: 'Arial' });
+    beforeAfter(s, 1.6,
+      'Uninstall langsung', 'Tombol "Uninstall" memproses tanpa konfirmasi',
+      'Dialog konfirmasi', '"Yakin hapus [Nama Game]? Menghapus semua data lokal." + Batal/Konfirmasi'
+    );
+    beforeAfter(s, 2.7,
+      'Error: "Error Code: -118"', 'Tidak ada penjelasan atau solusi',
+      'Pesan deskriptif + aksi', '"Tidak dapat terhubung. Periksa koneksi internet." + tombol Coba Lagi'
+    );
+    beforeAfter(s, 3.8,
+      'Icon tanpa label', 'Icon header toolbar tanpa tooltip',
+      'Tooltip informatif', 'Hover: "Notifikasi", "Teman Online (3)", "Pengaturan Akun"'
+    );
+    beforeAfter(s, 4.9,
+      'Instalasi: hanya "67%"', 'Tanpa konteks tambahan',
+      'Detail proses + estimasi', '"Menginstal shader... 67% • ~5 menit • Bisa main saat 80%" + pause/lanjut'
+    );
+    addFooter(s, '21');
+
+    // =============================================
+    // SLIDE 22: JUSTIFIKASI STEP 8&9
+    // =============================================
+    setProgress(88);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Justifikasi — Nielsen\'s Heuristics', 'STEP 8 & 9', C.yellow);
+    const heuristics = [
+      ['#1', 'Visibility of System Status', C.accent, 'Info kecepatan unduh + estimasi waktu → pengguna tahu apa yang sedang terjadi, mengurangi kecemasan saat menunggu proses berlangsung.'],
+      ['#5', 'Error Prevention', C.sale, 'Dialog konfirmasi sebelum aksi destruktif (uninstall, hapus data) → mencegah kesalahan sejak awal. Disabled state tombol kirim saat pesan kosong.'],
+      ['#6', 'Recognition over Recall', C.success, 'Tooltip pada setiap icon → pengguna tidak perlu mengingat fungsi elemen UI, cukup arahkan kursor untuk mendapat petunjuk.'],
+      ['#9', 'Help Users Recognize, Diagnose & Recover', C.purple, 'Error code → pesan deskriptif dalam bahasa sederhana + saran solusi + tombol tindakan. Bukan kode teknis yang membingungkan pengguna.'],
+      ['WCAG', 'Readability — Aksesibilitas', C.yellow, 'Kontras minimum 4.5:1 (WCAG 2.0 AA), font minimum 14pt → meningkatkan kenyamanan baca bagi semua pengguna termasuk gangguan penglihatan ringan.'],
+    ];
+    heuristics.forEach((h, i) => {
+      const yy = 1.3 + i * 1.1;
+      s.addShape(pptx.ShapeType.roundRect, { x: 0.8, y: yy, w: 11.8, h: 0.95, fill: { color: C.card }, rectRadius: 0.12 });
+      s.addShape(pptx.ShapeType.roundRect, { x: 0.95, y: yy + 0.15, w: 0.65, h: 0.35, fill: { color: h[2] }, rectRadius: 0.08 });
+      s.addText(h[0], { x: 0.95, y: yy + 0.15, w: 0.65, h: 0.35, fontSize: 9, color: C.white, align: 'center', valign: 'middle', bold: true, fontFace: 'Arial' });
+      s.addText(h[1], { x: 1.8, y: yy + 0.08, w: 10.5, h: 0.28, fontSize: 10, color: C.white, bold: true, fontFace: 'Arial' });
+      s.addText(h[3], { x: 1.8, y: yy + 0.38, w: 10.5, h: 0.5, fontSize: 8, color: C.muted, fontFace: 'Arial', valign: 'top', lineSpacingMultiple: 1.2 });
+    });
+    addFooter(s, '22');
+
+    // =============================================
+    // SLIDE 23: KESIMPULAN
+    // =============================================
+    setProgress(92);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Kesimpulan', 'PENUTUP', '4C6B22');
+    const conclusions = [
+      'Navigasi diperbaiki — Flat navigation bar 7 item, search bar global, dropdown profil, breadcrumb navigation mengatasi kompleksitas menu lama.',
+      '6 tipe windows ditentukan — Primary, Secondary, Dialog, Toast, Overlay, Modal — konsisten dan sesuai konteks interaksi.',
+      'Mock up 4 halaman utama — Store, Library, Profile, Chat — dengan hierarki visual jelas dan komponen sesuai Style Guide.',
+      'Perangkat interaksi tepat — Desktop-first (mouse+keyboard), notifikasi audio multi-channel, CTA min 44x44px.',
+      'Object control UI konsisten — 8 kategori kontrol dengan affordance, consistency, dan familiarity sebagai pilar utama.',
+      'UX Writing diperbaiki — Readability, system status informatif, label kontrol jelas, error message deskriptif + solusi.',
+      'Feedback & guidance ditambahkan — Error prevention, tooltip, onboarding, estimasi waktu → menurunkan beban kognitif dan meningkatkan kepercayaan pengguna.',
+    ];
+    conclusions.forEach((c, i) => {
+      const yy = 1.3 + i * 0.78;
+      s.addShape(pptx.ShapeType.roundRect, { x: 0.8, y: yy, w: 11.8, h: 0.68, fill: { color: C.card }, rectRadius: 0.12 });
+      s.addShape(pptx.ShapeType.ellipse, { x: 0.95, y: yy + 0.14, w: 0.4, h: 0.4, fill: { color: C.accent } });
+      s.addText(String(i + 1), { x: 0.95, y: yy + 0.14, w: 0.4, h: 0.4, fontSize: 10, color: C.white, align: 'center', valign: 'middle', bold: true, fontFace: 'Arial' });
+      s.addText(c, { x: 1.5, y: yy + 0.05, w: 10.9, h: 0.58, fontSize: 9, color: C.text, fontFace: 'Arial', valign: 'middle', lineSpacingMultiple: 1.15 });
+    });
+    addFooter(s, '23');
+
+    // =============================================
+    // SLIDE 24: SARAN
+    // =============================================
+    setProgress(95);
+    s = pptx.addSlide();
+    sectionTitle(s, 'Saran Pengembangan', 'PENUTUP', C.yellow);
+    const sarans = [
+      ['Usability Testing', 'A/B testing membandingkan desain lama vs baru, task-based usability testing dengan pengguna nyata untuk validasi efektivitas perubahan.'],
+      ['Think-Aloud Protocol', 'Memahami proses berpikir pengguna saat berinteraksi dengan mock up, terutama pada Game Detail Page (accordion DLC, card selection, carousel media).'],
+      ['Aksesibilitas (WCAG 2.1)', 'Kontras warna standar, dukungan screen reader, kemudahan penggunaan bagi pengguna dengan keterbatasan motorik — inklusif bagi seluruh lapisan pengguna.'],
+      ['Progressive Enhancement', 'Antarmuka tetap fungsional di berbagai perangkat — keyboard-only, touchscreen mobile, desktop. Solusi desain tidak hanya estetis tapi juga inklusif.'],
+    ];
+    sarans.forEach((sr, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const xx = 0.8 + col * 6.2;
+      const yy = 1.3 + row * 2.6;
+      addCard(s, xx, yy, 5.8, 2.3, {});
+      s.addText(sr[0], { x: xx + 0.15, y: yy + 0.12, w: 5.5, h: 0.3, fontSize: 12, color: C.accent, bold: true, fontFace: 'Arial' });
+      s.addText(sr[1], { x: xx + 0.15, y: yy + 0.5, w: 5.5, h: 1.6, fontSize: 9, color: C.muted, fontFace: 'Arial', valign: 'top', lineSpacingMultiple: 1.3 });
+    });
+    addFooter(s, '24');
+
+    // =============================================
+    // SLIDE 25: TERIMA KASIH
+    // =============================================
+    setProgress(98);
+    s = pptx.addSlide();
+    addBg(s, C.bgBlack);
+    s.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 7.5, fill: { color: C.bgDark } });
+    s.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.06, fill: { color: C.accent } });
+    s.addShape(pptx.ShapeType.rect, { x: 0, y: 7.44, w: 13.33, h: 0.06, fill: { color: C.accent } });
+    // Center content
+    s.addText('Terima Kasih', { x: 0, y: 2.0, w: 13.33, h: 1.0, fontSize: 48, color: C.white, align: 'center', bold: true, fontFace: 'Arial' });
+    s.addText([
+      { text: 'Analisis & Evaluasi ', options: { fontSize: 16, color: C.muted } },
+      { text: 'UI & UX ', options: { fontSize: 16, color: C.accent, bold: true } },
+      { text: 'Platform Steam', options: { fontSize: 16, color: C.muted } },
+    ], { x: 0, y: 3.2, w: 13.33, h: 0.5, align: 'center', fontFace: 'Arial' });
+    // Divider
+    s.addShape(pptx.ShapeType.rect, { x: 5.5, y: 4.0, w: 2.33, h: 0.04, fill: { color: C.accent } });
+    // Authors
+    s.addText('Abidah Fatimatuzzahrah — 103122400004', { x: 0, y: 4.4, w: 13.33, h: 0.35, fontSize: 11, color: C.text, align: 'center', fontFace: 'Arial' });
+    s.addText('Ryvanda — 103122400027', { x: 0, y: 4.75, w: 13.33, h: 0.35, fontSize: 11, color: C.text, align: 'center', fontFace: 'Arial' });
+    s.addText('Rahmadanis Danang Kumala — 103122400066', { x: 0, y: 5.1, w: 13.33, h: 0.35, fontSize: 11, color: C.text, align: 'center', fontFace: 'Arial' });
+    // University
+    s.addText('S1 Software Engineering — Telkom University Purwokerto — 2026', { x: 0, y: 5.8, w: 13.33, h: 0.3, fontSize: 9, color: C.muted, align: 'center', fontFace: 'Arial' });
+    addFooter(s, '25');
+
+    // =============================================
+    // SAVE FILE
+    // =============================================
+    setProgress(100);
+    setStatus('Menyimpan file...', false);
+    pptx.writeFile({ fileName: 'IMK_Analisis_UIUX_Steam.pptx' }).then(() => {
+      setStatus('✅ File berhasil diunduh! Cek folder Downloads.', true);
+      btn.textContent = 'Unduh Ulang';
+      btn.disabled = false;
+    });
+
+  } catch (err) {
+    setStatus('❌ Error: ' + err.message, false);
+    btn.disabled = false;
+    btn.textContent = 'Coba Lagi';
+    console.error(err);
+  }
+}
+</script>
+</body>
+</html>

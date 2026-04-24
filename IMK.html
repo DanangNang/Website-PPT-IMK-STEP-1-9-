@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analisis & Evaluasi UI/UX Platform Steam</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'sans-serif'],
+        serif: ['Playfair Display', 'serif'],
+      },
+      colors: {
+        steam: {
+          bg: '#1B2838',
+          card: '#2A475E',
+          accent: '#1A9FFF',
+          success: '#4C6B22',
+          sale: '#FF4500',
+          text: '#C6D4DF',
+          muted: '#8F98A0',
+          dark: '#171A21',
+        }
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #0D0D0D; color: #C6D4DF; overflow: hidden; height: 100vh; }
+
+  .slide { 
+    display: none; 
+    width: 100%; 
+    height: 100vh; 
+    padding: 3rem 4rem;
+    flex-direction: column;
+    justify-content: center;
+    animation: fadeSlideIn 0.5s ease-out;
+  }
+  .slide.active { display: flex; }
+
+  @keyframes fadeSlideIn {
+    0% { opacity: 0; transform: translateY(30px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide-number {
+    position: fixed;
+    bottom: 2rem;
+    right: 3rem;
+    font-size: 0.75rem;
+    color: #8F98A0;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    z-index: 100;
+  }
+
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(to right, #1A9FFF, #4C6B22);
+    transition: width 0.4s ease;
+    z-index: 200;
+  }
+
+  .nav-btn {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(26, 159, 255, 0.1);
+    border: 1px solid rgba(26, 159, 255, 0.2);
+    color: #1A9FFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+  .nav-btn:hover { background: rgba(26, 159, 255, 0.25); border-color: #1A9FFF; }
+  .nav-btn.prev { left: 1.5rem; }
+  .nav-btn.next { right: 1.5rem; }
+
+  .tag {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .card-steam {
+    background: rgba(42, 71, 94, 0.4);
+    border: 1px solid rgba(26, 159, 255, 0.1);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    transition: all 0.3s;
+  }
+  .card-steam:hover { border-color: rgba(26, 159, 255, 0.3); transform: translateY(-2px); }
+
+  .table-steam {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.8rem;
+  }
+  .table-steam thead th {
+    background: rgba(26, 159, 255, 0.15);
+    color: #1A9FFF;
+    padding: 0.65rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(26, 159, 255, 0.2);
+  }
+  .table-steam thead th:first-child { border-radius: 0.5rem 0 0 0; }
+  .table-steam thead th:last-child { border-radius: 0 0.5rem 0 0; }
+  .table-steam tbody td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid rgba(143, 152, 160, 0.1);
+    color: #C6D4DF;
+    vertical-align: top;
+  }
+  .table-steam tbody tr:hover td { background: rgba(26, 159, 255, 0.05); }
+
+  .before-after {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .before-box {
+    background: rgba(255, 69, 0, 0.08);
+    border: 1px solid rgba(255, 69, 0, 0.2);
+    border-radius: 0.75rem;
+    padding: 1rem;
+  }
+  .after-box {
+    background: rgba(76, 107, 34, 0.1);
+    border: 1px solid rgba(76, 107, 34, 0.3);
+    border-radius: 0.75rem;
+    padding: 1rem;
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 1px solid transparent;
+  }
+  .toc-item:hover { background: rgba(26, 159, 255, 0.08); border-color: rgba(26, 159, 255, 0.15); }
+  .toc-item .num {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    background: rgba(26, 159, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: #1A9FFF;
+    flex-shrink: 0;
+  }
+
+  .mini-nav {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.35rem;
+    z-index: 100;
+    padding: 0.5rem 0.75rem;
+    background: rgba(13, 13, 13, 0.8);
+    border-radius: 9999px;
+    border: 1px solid rgba(143, 152, 160, 0.15);
+    backdrop-filter: blur(12px);
+  }
+  .mini-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(143, 152, 160, 0.3);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .mini-dot.active { background: #1A9FFF; width: 24px; border-radius: 4px; }
+  .mini-dot:hover { background: rgba(26, 159, 255, 0.5); }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #1A9FFF, #4C6B22);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .scroll-area {
+    overflow-y: auto;
+    max-height: calc(100vh - 8rem);
+    padding-right: 0.5rem;
+  }
+  .scroll-area::-webkit-scrollbar { width: 4px; }
+  .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background: rgba(26, 159, 255, 0.2); border-radius: 2px; }
+
+  @media (max-width: 768px) {
+    .slide { padding: 2rem 1.5rem; }
+    .before-after { grid-template-columns: 1fr; }
+    .nav-btn { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<button class="nav-btn prev" onclick="changeSlide(-1)">
+  <span class="iconify" data-icon="mdi:chevron-left" data-width="24"></span>
+</button>
+<button class="nav-btn next" onclick="changeSlide(1)">
+  <span class="iconify" data-icon="mdi:chevron-right" data-width="24"></span>
+</button>
+
+<div class="slide-number" id="slideNumber">01 / 25</div>
+
+<div class="mini-nav" id="miniNav"></div>
+
+<!-- ==================== SLIDE 1: COVER ==================== -->
+<div class="slide active" data-slide="0">
+  <div class="flex flex-col items-center justify-center text-center h-full gap-6">
+    <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Interaksi Manusia Komputer</div>
+    <h1 class="font-serif text-4xl md:text-6xl lg:text-7xl text-white leading-tight tracking-tight">
+      Analisis & Evaluasi<br><span class="gradient-text">UI & UX</span><br>Platform Steam
+    </h1>
+    <p class="text-steam-muted text-sm md:text-base max-w-xl leading-relaxed">
+      Studi komprehensif terhadap antarmuka dan pengalaman pengguna pada platform distribusi game digital terbesar di dunia.
+    </p>
+    <div class="flex items-center gap-6 mt-4 text-xs text-steam-muted">
+      <span>Abidah Fatimatuzzahrah — 103122400004</span>
+      <span class="w-1 h-1 rounded-full bg-steam-muted"></span>
+      <span>Ryvanda — 103122400027</span>
+      <span class="w-1 h-1 rounded-full bg-steam-muted"></span>
+      <span>Rahmadanis D.K. — 103122400066</span>
+    </div>
+    <div class="flex items-center gap-2 mt-6 text-xs text-steam-muted">
+      <span class="iconify" data-icon="mdi:school" data-width="14"></span>
+      <span>S1 Software Engineering — Telkom University Purwokerto — 2026</span>
+    </div>
+    <div class="mt-8 animate-bounce text-steam-muted">
+      <span class="iconify" data-icon="mdi:chevron-double-down" data-width="24"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 2: DAFTAR ISI ==================== -->
+<div class="slide" data-slide="1">
+  <div class="scroll-area">
+    <div class="tag mb-4" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Daftar Isi</div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-8">Alur Presentasi</h2>
+    <div class="grid md:grid-cols-2 gap-3">
+      <div class="toc-item" onclick="goToSlide(2)">
+        <div class="num">1</div>
+        <div><div class="text-white text-sm font-medium">Step 1 — Analisis & Evaluasi</div><div class="text-steam-muted text-xs">Permasalahan, Tujuan Pengguna, User Persona</div></div>
+      </div>
+      <div class="toc-item" onclick="goToSlide(5)">
+        <div class="num">2</div>
+        <div><div class="text-white text-sm font-medium">Step 2 — Proses Bisnis</div><div class="text-steam-muted text-xs">Alur 6 Fase & Requirement Sistem</div></div>
+      </div>
+      <div class="toc-item" onclick="goToSlide(8)">
+        <div class="num">3</div>
+        <div><div class="text-white text-sm font-medium">Step 3 — Mental Model & HTA</div><div class="text-steam-muted text-xs">Mental Model, HTA, Conceptual Model, Style Guide</div></div>
+      </div>
+      <div class="toc-item" onclick="goToSlide(12)">
+        <div class="num">4</div>
+        <div><div class="text-white text-sm font-medium">Step 4 & 5 — Navigasi & Mock Up</div><div class="text-steam-muted text-xs">Menu Sistem, Tipe Windows, Mock Up Awal</div></div>
+      </div>
+      <div class="toc-item" onclick="goToSlide(16)">
+        <div class="num">5</div>
+        <div><div class="text-white text-sm font-medium">Step 6 & 7 — Interaksi & Kontrol</div><div class="text-steam-muted text-xs">Perangkat Input/Output, Object Control UI</div></div>
+      </div>
+      <div class="toc-item" onclick="goToSlide(20)">
+        <div class="num">6</div>
+        <div><div class="text-white text-sm font-medium">Step 8 & 9 — Teks & Feedback</div><div class="text-steam-muted text-xs">UX Writing, Feedback, Guidance, Assistance</div></div>
+      </div>
+      <div class="toc-item" onclick="goToSlide(23)">
+        <div class="num">7</div>
+        <div><div class="text-white text-sm font-medium">Kesimpulan</div><div class="text-steam-muted text-xs">Rangkuman & Saran Pengembangan</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 3: STEP 1 - PERMASALAHAN ==================== -->
+<div class="slide" data-slide="2">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 1</div>
+      <div class="tag" style="background:rgba(255,69,0,0.15);color:#FF4500;">Analisis</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-6">7 Permasalahan UI/UX Steam</h2>
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="card-steam">
+        <div class="flex items-start gap-3">
+          <span class="iconify text-steam-sale flex-shrink-0 mt-0.5" data-icon="mdi:alert-circle" data-width="18"></span>
+          <div><div class="text-white text-sm font-medium mb-1">Navigasi Fitur Terlalu Kompleks</div><div class="text-steam-muted text-xs">Banyaknya menu dan submenu membuat pengguna baru kebingungan menemukan fitur.</div></div>
+        </div>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-start gap-3">
+          <span class="iconify text-steam-sale flex-shrink-0 mt-0.5" data-icon="mdi:magnify" data-width="18"></span>
+          <div><div class="text-white text-sm font-medium mb-1">Sistem Pencarian Kurang Efektif</div><div class="text-steam-muted text-xs">Search bar hanya untuk mencari game, tidak bisa mencari fitur/menu.</div></div>
+        </div>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-start gap-3">
+          <span class="iconify text-steam-sale flex-shrink-0 mt-0.5" data-icon="mdi:account-group" data-width="18"></span>
+          <div><div class="text-white text-sm font-medium mb-1">Community & Profile Kurang Modern</div><div class="text-steam-muted text-xs">Tampilan dinilai "jadul" dan tidak mendukung pameran achievement.</div></div>
+        </div>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-start gap-3">
+          <span class="iconify text-steam-sale flex-shrink-0 mt-0.5" data-icon="mdi:chat" data-width="18"></span>
+          <div><div class="text-white text-sm font-medium mb-1">Fitur Chat Belum Optimal</div><div class="text-steam-muted text-xs">Kualitas chat masih bisa ditingkatkan, tidak konsisten di berbagai lokasi.</div></div>
+        </div>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-start gap-3">
+          <span class="iconify text-steam-sale flex-shrink-0 mt-0.5" data-icon="mdi:shield-lock" data-width="18"></span>
+          <div><div class="text-white text-sm font-medium mb-1">Steam Guard Kurang Praktis</div><div class="text-steam-muted text-xs">Proses login terasa merepotkan bagi pengguna aktif.</div></div>
+        </div>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-start gap-3">
+          <span class="iconify text-steam-sale flex-shrink-0 mt-0.5" data-icon="mdi:web" data-width="18"></span>
+          <div><div class="text-white text-sm font-medium mb-1">Overlay Web Browser Kurang Nyaman</div><div class="text-steam-muted text-xs">Browser di dalam game kurang responsif dan berat.</div></div>
+        </div>
+      </div>
+      <div class="card-steam md:col-span-2">
+        <div class="flex items-start gap-3">
+          <span class="iconify text-steam-sale flex-shrink-0 mt-0.5" data-icon="mdi:cloud-sync" data-width="18"></span>
+          <div><div class="text-white text-sm font-medium mb-1">Keterlambatan Sinkronisasi Steam Cloud</div><div class="text-steam-muted text-xs">Delay saat menyimpan progress game menimbulkan kekhawatiran kehilangan data.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 4: STEP 1 - TUJUAN & MOTIVASI ==================== -->
+<div class="slide" data-slide="3">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 1</div>
+      <div class="tag" style="background:rgba(76,107,34,0.2);color:#8BC34A;">User Goals</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-6">User Goals & Motivasi</h2>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div>
+        <h3 class="text-white font-medium text-sm mb-3 flex items-center gap-2"><span class="iconify text-steam-accent" data-icon="mdi:target" data-width="18"></span> Tujuan Utama Pengguna</h3>
+        <div class="space-y-2">
+          <div class="card-steam flex items-start gap-3"><span class="iconify text-steam-accent mt-0.5" data-icon="mdi:download" data-width="16"></span><span class="text-xs">Mengunduh dan memainkan game secara mudah dalam satu platform</span></div>
+          <div class="card-steam flex items-start gap-3"><span class="iconify text-steam-accent mt-0.5" data-icon="mdi:magnify" data-width="16"></span><span class="text-xs">Mencari game yang diinginkan melalui sistem pencarian</span></div>
+          <div class="card-steam flex items-start gap-3"><span class="iconify text-steam-accent mt-0.5" data-icon="mdi:bookshelf" data-width="16"></span><span class="text-xs">Melihat dan mengelola koleksi game di Library</span></div>
+          <div class="card-steam flex items-start gap-3"><span class="iconify text-steam-accent mt-0.5" data-icon="mdi:update" data-width="16"></span><span class="text-xs">Pembaruan game secara otomatis tanpa proses rumit</span></div>
+          <div class="card-steam flex items-start gap-3"><span class="iconify text-steam-accent mt-0.5" data-icon="mdi:account-multiple" data-width="16"></span><span class="text-xs">Berkomunikasi dan bermain bersama teman</span></div>
+        </div>
+      </div>
+      <div>
+        <h3 class="text-white font-medium text-sm mb-3 flex items-center gap-2"><span class="iconify text-steam-accent" data-icon="mdi:heart" data-width="18"></span> Motivasi Pengguna</h3>
+        <div class="space-y-2">
+          <div class="card-steam flex items-start gap-3"><span class="iconify text-steam-sale mt-0.5" data-icon="mdi:gamepad-variant" data-width="16"></span><span class="text-xs"><strong class="text-white">Hiburan</strong> — Mendapatkan kesenangan melalui bermain game</span></div>
+          <div class="card-steam flex items-start gap-3"><span class="iconify text-steam-sale mt-0.5" data-icon="mdi:door-open" data-width="16"></span><span class="text-xs"><strong class="text-white">Kemudahan Akses</strong> — Satu aplikasi untuk berbagai game</span></div>
+          <div class="card-steam flex items-start gap-3"><span class="iconify text-steam-sale mt-0.5" data-icon="mdi:forum" data-width="16"></span><span class="text-xs"><strong class="text-white">Interaksi Sosial</strong> — Berinteraksi dengan pemain lain</span></div>
+          <div class="card-steam flex items-start gap-3"><span class="iconify text-steam-sale mt-0.5" data-icon="mdi:account-star" data-width="16"></span><span class="text-xs"><strong class="text-white">Ekspresi Identitas</strong> — Mengelola profil, achievement, koleksi</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 5: STEP 1 - USER PERSONA ==================== -->
+<div class="slide" data-slide="4">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 1</div>
+      <div class="tag" style="background:rgba(156,39,176,0.15);color:#CE93D8;">Persona</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-6">User Persona</h2>
+    <div class="grid md:grid-cols-2 gap-5">
+      <div class="card-steam" style="border-color:rgba(26,159,255,0.3);">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-full bg-steam-accent/20 flex items-center justify-center"><span class="iconify text-steam-accent" data-icon="mdi:lightning-bolt" data-width="20"></span></div>
+          <div><div class="text-white font-medium text-sm">The Active Tracker</div><div class="text-steam-muted text-xs">Pengguna Aktif • 18–22 tahun • Mahasiswa</div></div>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div><span class="text-steam-accent font-medium">Frekuensi:</span> <span class="text-steam-text">Setiap hari</span></div>
+          <div><span class="text-steam-accent font-medium">Device:</span> <span class="text-steam-text">Laptop, PC Desktop, Smartphone</span></div>
+          <div><span class="text-steam-accent font-medium">Goals:</span> <span class="text-steam-text">Bermain game, memantau wishlist, mengerjakan proyek</span></div>
+          <div class="pt-2 border-t border-steam-card">
+            <div class="text-steam-sale font-medium mb-1">Pain Points:</div>
+            <ul class="text-steam-muted space-y-1 ml-3 list-disc">
+              <li>Steam Cloud delay saat sinkronisasi</li>
+              <li>Visual profil terlalu sederhana</li>
+              <li>Overlay berat dan kurang nyaman</li>
+            </ul>
+          </div>
+          <div class="pt-2 border-t border-steam-card">
+            <div class="text-steam-success font-medium mb-1">Kebutuhan:</div>
+            <ul class="text-steam-muted space-y-1 ml-3 list-disc">
+              <li>Sinkronisasi data instan tanpa delay</li>
+              <li>Tampilan profil estetik dan modern</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="card-steam" style="border-color:rgba(255,69,0,0.3);">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-full bg-steam-sale/20 flex items-center justify-center"><span class="iconify text-steam-sale" data-icon="mdi:casual" data-width="20"></span></div>
+          <div><div class="text-white font-medium text-sm">The Casual User</div><div class="text-steam-muted text-xs">Pengguna Kasual • 18–22 tahun • Mahasiswa</div></div>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div><span class="text-steam-sale font-medium">Frekuensi:</span> <span class="text-steam-text">Jarang / beberapa kali seminggu</span></div>
+          <div><span class="text-steam-sale font-medium">Device:</span> <span class="text-steam-text">Laptop</span></div>
+          <div><span class="text-steam-sale font-medium">Goals:</span> <span class="text-steam-text">Berinteraksi di komunitas, mencari game baru</span></div>
+          <div class="pt-2 border-t border-steam-card">
+            <div class="text-steam-sale font-medium mb-1">Pain Points:</div>
+            <ul class="text-steam-muted space-y-1 ml-3 list-disc">
+              <li>Community terlihat jadul, chat perlu peningkatan</li>
+              <li>Navigasi terlalu panjang, sulit temukan menu</li>
+              <li>Web browser overlay kurang responsif</li>
+            </ul>
+          </div>
+          <div class="pt-2 border-t border-steam-card">
+            <div class="text-steam-success font-medium mb-1">Kebutuhan:</div>
+            <ul class="text-steam-muted space-y-1 ml-3 list-disc">
+              <li>Fitur komunikasi (chat) yang lancar</li>
+              <li>Navigasi yang to-the-point</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 6: STEP 1 - SURVEI ==================== -->
+<div class="slide" data-slide="5">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 1</div>
+      <div class="tag" style="background:rgba(76,107,34,0.2);color:#8BC34A;">Survei</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-6">Hasil Survei Pengguna</h2>
+    <div class="grid md:grid-cols-3 gap-4 mb-5">
+      <div class="card-steam text-center">
+        <div class="text-3xl font-serif text-steam-accent">10</div>
+        <div class="text-xs text-steam-muted mt-1">Responden</div>
+      </div>
+      <div class="card-steam text-center">
+        <div class="text-3xl font-serif text-steam-accent">90%</div>
+        <div class="text-xs text-steam-muted mt-1">Mahasiswa/Pelajar</div>
+      </div>
+      <div class="card-steam text-center">
+        <div class="text-3xl font-serif text-steam-accent">70%</div>
+        <div class="text-xs text-steam-muted mt-1">Pengguna Aktif</div>
+      </div>
+    </div>
+    <div class="card-steam mb-5">
+      <h3 class="text-white text-sm font-medium mb-3">Frekuensi Penggunaan Steam</h3>
+      <div class="space-y-2">
+        <div><div class="flex justify-between text-xs mb-1"><span>Setiap Hari</span><span class="text-steam-accent">40%</span></div><div class="h-2 rounded-full bg-steam-card"><div class="h-2 rounded-full bg-steam-accent" style="width:40%"></div></div></div>
+        <div><div class="flex justify-between text-xs mb-1"><span>Beberapa kali seminggu</span><span class="text-steam-accent">30%</span></div><div class="h-2 rounded-full bg-steam-card"><div class="h-2 rounded-full bg-steam-accent" style="width:30%"></div></div></div>
+        <div><div class="flex justify-between text-xs mb-1"><span>Jarang</span><span class="text-steam-accent">20%</span></div><div class="h-2 rounded-full bg-steam-card"><div class="h-2 rounded-full bg-steam-accent" style="width:20%"></div></div></div>
+        <div><div class="flex justify-between text-xs mb-1"><span>Beberapa kali sebulan</span><span class="text-steam-accent">10%</span></div><div class="h-2 rounded-full bg-steam-card"><div class="h-2 rounded-full bg-steam-accent" style="width:10%"></div></div></div>
+      </div>
+    </div>
+    <div class="card-steam">
+      <h3 class="text-white text-sm font-medium mb-3">Fitur Paling Sering Digunakan</h3>
+      <div class="flex flex-wrap gap-2">
+        <span class="tag text-xs" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">🔍 Pencarian & Wishlist</span>
+        <span class="tag text-xs" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">📚 Library</span>
+        <span class="tag text-xs" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">🛒 Store</span>
+        <span class="tag text-xs" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">⬇️ Download</span>
+        <span class="tag text-xs" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">🏷️ Filter</span>
+        <span class="tag text-xs" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">💰 Diskon & Event</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 7: STEP 2 - PROSES BISNIS ==================== -->
+<div class="slide" data-slide="6">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 2</div>
+      <div class="tag" style="background:rgba(76,107,34,0.2);color:#8BC34A;">Proses Bisnis</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-6">6 Fase Proses Bisnis Steam</h2>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><div class="w-7 h-7 rounded-lg bg-steam-accent/20 flex items-center justify-center text-steam-accent font-bold text-xs">1</div><div class="text-white text-sm font-medium">Registrasi & Autentikasi</div></div>
+        <p class="text-steam-muted text-xs">Unduh aplikasi → Registrasi akun → Verifikasi email → Login dengan Steam Guard → Validasi kredensial</p>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><div class="w-7 h-7 rounded-lg bg-steam-accent/20 flex items-center justify-center text-steam-accent font-bold text-xs">2</div><div class="text-white text-sm font-medium">Pencarian & Discovery</div></div>
+        <p class="text-steam-muted text-xs">Buka Store → Jelajahi via search/filter/kategori → Baca detail game → Bandingkan harga & diskon</p>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><div class="w-7 h-7 rounded-lg bg-steam-accent/20 flex items-center justify-center text-steam-accent font-bold text-xs">3</div><div class="text-white text-sm font-medium">Pembelian Game</div></div>
+        <p class="text-steam-muted text-xs">Tambah ke keranjang/beli langsung → Pilih metode bayar → Konfirmasi → Game masuk Library</p>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><div class="w-7 h-7 rounded-lg bg-steam-accent/20 flex items-center justify-center text-steam-accent font-bold text-xs">4</div><div class="text-white text-sm font-medium">Download & Instalasi</div></div>
+        <p class="text-steam-muted text-xs">Buka Library → Klik Install → Pilih lokasi → Download via CDN → Verifikasi file → Siap dimainkan</p>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><div class="w-7 h-7 rounded-lg bg-steam-accent/20 flex items-center justify-center text-steam-accent font-bold text-xs">5</div><div class="text-white text-sm font-medium">Bermain & Manajemen</div></div>
+        <p class="text-steam-muted text-xs">Klik Play → Catat jam bermain → Akses overlay (screenshot/chat) → Update otomatis → Tulis ulasan</p>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><div class="w-7 h-7 rounded-lg bg-steam-accent/20 flex items-center justify-center text-steam-accent font-bold text-xs">6</div><div class="text-white text-sm font-medium">Akun & Sosial</div></div>
+        <p class="text-steam-muted text-xs">Atur profil → Tambah teman/grup → Workshop → Marketplace → Refund</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 8: STEP 2 - REQUIREMENT ==================== -->
+<div class="slide" data-slide="7">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 2</div>
+      <div class="tag" style="background:rgba(255,69,0,0.15);color:#FF4500;">Requirement</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-6">Requirement Sistem (14 Fungsi)</h2>
+    <div class="card-steam overflow-x-auto">
+      <table class="table-steam">
+        <thead><tr><th>No</th><th>Fungsi Bisnis</th><th>Requirement Sistem</th><th>Input</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Registrasi & Login</td><td>Autentikasi + Steam Guard</td><td>Email, username, password, OTP</td><td>Token sesi, status login</td></tr>
+          <tr><td>2</td><td>Pencarian Game</td><td>Mesin pencari multi-kriteria</td><td>Kata kunci, genre, harga</td><td>Daftar game relevan</td></tr>
+          <tr><td>3</td><td>Detail Game</td><td>Info lengkap game</td><td>ID game</td><td>Deskripsi, screenshot, ulasan</td></tr>
+          <tr><td>4</td><td>Keranjang Belanja</td><td>Manajemen item beli</td><td>ID game, jumlah</td><td>Ringkasan pesanan</td></tr>
+          <tr><td>5</td><td>Pembayaran</td><td>Payment gateway multi-metode</td><td>Metode bayar, data kartu</td><td>Status transaksi, konfirmasi</td></tr>
+          <tr><td>6</td><td>Manajemen Library</td><td>Manajemen koleksi game</td><td>ID akun</td><td>Daftar game, status instalasi</td></tr>
+          <tr><td>7</td><td>Download & Install</td><td>Steam CDN</td><td>ID game, lokasi</td><td>File terinstall, progress</td></tr>
+          <tr><td>8</td><td>Update Otomatis</td><td>Patch management</td><td>ID game, versi</td><td>File patch, status update</td></tr>
+          <tr><td>9</td><td>Ulasan & Rating</td><td>Review terverifikasi</td><td>ID game, teks, rating</td><td>Ulasan terpublikasi</td></tr>
+          <tr><td>10</td><td>Profil & Sosial</td><td>Pertemanan & profil publik</td><td>ID pengguna, data profil</td><td>Profil publik, daftar teman</td></tr>
+          <tr><td>11</td><td>Wishlist</td><td>Daftar keinginan + notifikasi</td><td>ID game, preferensi</td><td>Daftar wishlist, notif diskon</td></tr>
+          <tr><td>12</td><td>Steam Wallet</td><td>Dompet digital</td><td>Nominal top-up</td><td>Saldo wallet, histori</td></tr>
+          <tr><td>13</td><td>Refund</td><td>Pengembalian dana otomatis</td><td>ID transaksi, alasan</td><td>Status refund</td></tr>
+          <tr><td>14</td><td>Steam Workshop</td><td>Konten buatan komunitas</td><td>File konten, deskripsi</td><td>Konten terpublikasi</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 9: STEP 3 - MENTAL MODEL ==================== -->
+<div class="slide" data-slide="8">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 3</div>
+      <div class="tag" style="background:rgba(156,39,176,0.15);color:#CE93D8;">Mental Model</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-4">Mental Model Pengguna</h2>
+    <p class="text-steam-muted text-xs mb-5 max-w-2xl">Bagaimana pengguna memahami dan memikirkan sistem Steam — bukan cara kerja teknis, melainkan bayangan pengguna.</p>
+    <div class="grid md:grid-cols-2 gap-4 mb-5">
+      <div class="card-steam flex items-start gap-3">
+        <span class="iconify text-steam-accent flex-shrink-0" data-icon="mdi:store" data-width="22"></span>
+        <div><div class="text-white text-sm font-medium">Toko Digital</div><div class="text-steam-muted text-xs">Seperti mal digital — ada etalase, promo musiman (sale), kasir (checkout)</div></div>
+      </div>
+      <div class="card-steam flex items-start gap-3">
+        <span class="iconify text-steam-accent flex-shrink-0" data-icon="mdi:bookshelf" data-width="22"></span>
+        <div><div class="text-white text-sm font-medium">Lemari / Rak Game</div><div class="text-steam-muted text-xs">Library = koleksi pribadi yang tersimpan permanen di "awan"</div></div>
+      </div>
+      <div class="card-steam flex items-start gap-3">
+        <span class="iconify text-steam-accent flex-shrink-0" data-icon="mdi:account-group" data-width="22"></span>
+        <div><div class="text-white text-sm font-medium">Jejaring Sosial Gaming</div><div class="text-steam-muted text-xs">Profil, teman, grup, forum — seperti media sosial khusus gamer</div></div>
+      </div>
+      <div class="card-steam flex items-start gap-3">
+        <span class="iconify text-steam-accent flex-shrink-0" data-icon="mdi:desktop-classic" data-width="22"></span>
+        <div><div class="text-white text-sm font-medium">Platform Tunggal</div><div class="text-steam-muted text-xs">Satu tempat untuk semua kebutuhan gaming — beli, download, main, update, sosial</div></div>
+      </div>
+    </div>
+    <div class="card-steam">
+      <h3 class="text-white text-sm font-medium mb-3">Aktivitas vs Pain Point</h3>
+      <div class="overflow-x-auto">
+        <table class="table-steam">
+          <thead><tr><th>Aktivitas</th><th>Tujuan</th><th>Pain Point</th></tr></thead>
+          <tbody>
+            <tr><td>Mencari game</td><td>Menemukan game sesuai minat</td><td>Hasil terlalu banyak, filter kurang intuitif</td></tr>
+            <tr><td>Membeli game</td><td>Mendapat akses dengan harga terjangkau</td><td>Checkout panjang, harga USD membingungkan</td></tr>
+            <tr><td>Download & install</td><td>Memainkan game segera</td><td>Download lambat, tidak ada jadwal unduh</td></tr>
+            <tr><td>Mengelola library</td><td>Akses mudah ke semua game</td><td>Berantakan, sulit cari game spesifik</td></tr>
+            <tr><td>Berinteraksi sosial</td><td>Main bareng & bagikan pencapaian</td><td>Invite sulit, notifikasi berlebihan</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 10: STEP 3 - HTA ==================== -->
+<div class="slide" data-slide="9">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 3</div>
+      <div class="tag" style="background:rgba(76,107,34,0.2);color:#8BC34A;">HTA</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-2">Hierarchical Task Analysis</h2>
+    <p class="text-steam-muted text-xs mb-5">Goal: Membeli dan memainkan game di Steam — 5 Task utama secara sekuensial</p>
+    <div class="space-y-4">
+      <div class="card-steam">
+        <div class="text-white text-sm font-medium mb-2">Task 1: Membuat / Login Akun <span class="text-steam-muted font-normal text-xs">— Plan: jika belum punya → 1.1, jika sudah → 1.2</span></div>
+        <div class="ml-4 text-xs text-steam-muted space-y-1">
+          <div>1.1 Registrasi: Buka Steam → Buat Akun → Masukkan email → Verifikasi → Buat username/password → Isi data</div>
+          <div>1.2 Login: Masukkan username/password → Masukkan kode Steam Guard → Klik Login</div>
+        </div>
+      </div>
+      <div class="card-steam">
+        <div class="text-white text-sm font-medium mb-2">Task 2: Mencari dan Memilih Game <span class="text-steam-muted font-normal text-xs">— Plan: pilih 2.1 atau 2.2 atau 2.3, lalu 2.4</span></div>
+        <div class="ml-4 text-xs text-steam-muted space-y-1">
+          <div>2.1 Pencarian Langsung → 2.2 Jelajahi Toko → 2.3 Rekomendasi & Wishlist → 2.4 Baca Detail Game</div>
+        </div>
+      </div>
+      <div class="card-steam">
+        <div class="text-white text-sm font-medium mb-2">Task 3: Membeli Game <span class="text-steam-muted font-normal text-xs">— Plan: 3.1, pilih 3.2 atau 3.3, lalu 3.4 dan 3.5</span></div>
+        <div class="ml-4 text-xs text-steam-muted space-y-1">
+          <div>3.1 Tambah ke Keranjang → 3.2 Beli Langsung / 3.3 Checkout → 3.4 Pilih Metode Bayar → 3.5 Konfirmasi</div>
+        </div>
+      </div>
+      <div class="card-steam">
+        <div class="text-white text-sm font-medium mb-2">Task 4: Mengunduh dan Menginstal <span class="text-steam-muted font-normal text-xs">— Plan: 4.1, 4.2, 4.3 berurutan; 4.4 opsional</span></div>
+        <div class="ml-4 text-xs text-steam-muted space-y-1">
+          <div>4.1 Buka Library → 4.2 Mulai Instalasi (pilih lokasi) → 4.3 Monitor Download → 4.4 Konfigurasi Opsional</div>
+        </div>
+      </div>
+      <div class="card-steam">
+        <div class="text-white text-sm font-medium mb-2">Task 5: Memainkan dan Mengelola Game <span class="text-steam-muted font-normal text-xs">— Plan: 5.1; lalu 5.2, 5.3, atau 5.4 sesuai kebutuhan</span></div>
+        <div class="ml-4 text-xs text-steam-muted space-y-1">
+          <div>5.1 Launch Game → 5.2 Steam Overlay (Shift+Tab) → 5.3 Manajemen Update → 5.4 Menulis Ulasan</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 11: STEP 3 - CONCEPTUAL MODEL ==================== -->
+<div class="slide" data-slide="10">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 3</div>
+      <div class="tag" style="background:rgba(255,193,7,0.15);color:#FFC107;">Conceptual Model</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-5">Conceptual Model — 4 Zona Utama</h2>
+    <div class="grid md:grid-cols-2 gap-4 mb-5">
+      <div class="card-steam" style="border-left:3px solid #1A9FFF;">
+        <div class="text-steam-accent font-medium text-sm mb-2">🏪 ZONA 1: STORE</div>
+        <p class="text-steam-muted text-xs">Etalase game (Featured, Sale, New Release) → Halaman detail → Keranjang → Checkout → Konfirmasi</p>
+      </div>
+      <div class="card-steam" style="border-left:3px solid #4C6B22;">
+        <div class="text-steam-success font-medium text-sm mb-2">📚 ZONA 2: LIBRARY</div>
+        <p class="text-steam-muted text-xs">Daftar game (rak virtual) → Status: Installed/Not Installed/Updating → Tombol Install/Play/Manage</p>
+      </div>
+      <div class="card-steam" style="border-left:3px solid #FF4500;">
+        <div class="text-steam-sale font-medium text-sm mb-2">👥 ZONA 3: KOMUNITAS</div>
+        <p class="text-steam-muted text-xs">Profil & Teman → Grup & Workshop → Ulasan & Forum</p>
+      </div>
+      <div class="card-steam" style="border-left:3px solid #CE93D8;">
+        <div class="text-purple-300 font-medium text-sm mb-2">👤 ZONA 4: AKUN & WALLET</div>
+        <p class="text-steam-muted text-xs">Steam Wallet (saldo & top up) → Histori transaksi & refund → Pengaturan privasi & keamanan</p>
+      </div>
+    </div>
+    <div class="card-steam">
+      <h3 class="text-white text-sm font-medium mb-3">Metafor & Analogi Utama</h3>
+      <div class="overflow-x-auto">
+        <table class="table-steam">
+          <thead><tr><th>Metafor</th><th>Objek Sistem</th><th>Representasi Pengguna</th></tr></thead>
+          <tbody>
+            <tr><td>Toko / Mall Digital</td><td>Steam Store</td><td>"Berbelanja" game seperti di mall</td></tr>
+            <tr><td>Rak / Lemari Buku</td><td>Steam Library</td><td>Koleksi tersusun seperti buku di rak</td></tr>
+            <tr><td>Keranjang Belanja</td><td>Cart / Wishlist</td><td>"Memasukkan" game sebelum bayar</td></tr>
+            <tr><td>Dompet Digital</td><td>Steam Wallet</td><td>Saldo isi & pakai seperti e-wallet</td></tr>
+            <tr><td>Papan Komunitas</td><td>Reviews & Forums</td><td>Tempat berbagi pendapat dan info</td></tr>
+            <tr><td>Kartu Nama</td><td>Steam Profile</td><td>Identitas sosial gaming</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 12: STEP 3 - STYLE GUIDE ==================== -->
+<div class="slide" data-slide="11">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 3</div>
+      <div class="tag" style="background:rgba(255,193,7,0.15);color:#FFC107;">Style Guide</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-5">Design Standard & Style Guide</h2>
+    <div class="grid md:grid-cols-2 gap-5">
+      <div>
+        <h3 class="text-white text-sm font-medium mb-3">Color Palette</h3>
+        <div class="space-y-2">
+          <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg" style="background:#1B2838;"></div><div><div class="text-xs text-white">Primary BG</div><div class="text-xs text-steam-muted">#1B2838 — Kenyamanan visual</div></div></div>
+          <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg" style="background:#2A475E;"></div><div><div class="text-xs text-white">Secondary BG</div><div class="text-xs text-steam-muted">#2A475E — Hierarki visual</div></div></div>
+          <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg" style="background:#1A9FFF;"></div><div><div class="text-xs text-white">Accent / CTA</div><div class="text-xs text-steam-muted">#1A9FFF — Focal point</div></div></div>
+          <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg" style="background:#4C6B22;"></div><div><div class="text-xs text-white">Success</div><div class="text-xs text-steam-muted">#4C6B22 — Status positif</div></div></div>
+          <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg" style="background:#FF4500;"></div><div><div class="text-xs text-white">Alert / Sale</div><div class="text-xs text-steam-muted">#FF4500 — Perhatian promo</div></div></div>
+          <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg border border-steam-muted/30" style="background:#C6D4DF;"></div><div><div class="text-xs text-white">Text Primary</div><div class="text-xs text-steam-muted">#C6D4DF — Kontras optimal</div></div></div>
+        </div>
+      </div>
+      <div>
+        <h3 class="text-white text-sm font-medium mb-3">Tipografi</h3>
+        <div class="space-y-2 mb-5">
+          <div class="card-steam py-2"><div class="text-lg text-white font-semibold" style="font-family:'Playfair Display',serif;">Heading Utama — 24-32px Bold</div></div>
+          <div class="card-steam py-2"><div class="text-base text-white font-medium">Heading Sekunder — 18-22px SemiBold</div></div>
+          <div class="card-steam py-2"><div class="text-sm text-steam-text">Body Text — 14-16px Regular</div></div>
+          <div class="card-steam py-2"><div class="text-xs text-steam-muted">Label & Metadata — 11-13px Regular</div></div>
+        </div>
+        <h3 class="text-white text-sm font-medium mb-3">Prinsip Desain</h3>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="tag text-xs" style="background:rgba(26,159,255,0.1);color:#1A9FFF;">Konsistensi Visual</span>
+          <span class="tag text-xs" style="background:rgba(26,159,255,0.1);color:#1A9FFF;">Dark Theme</span>
+          <span class="tag text-xs" style="background:rgba(26,159,255,0.1);color:#1A9FFF;">Progressive Disclosure</span>
+          <span class="tag text-xs" style="background:rgba(26,159,255,0.1);color:#1A9FFF;">Feedback Langsung</span>
+          <span class="tag text-xs" style="background:rgba(26,159,255,0.1);color:#1A9FFF;">Affordance Jelas</span>
+          <span class="tag text-xs" style="background:rgba(26,159,255,0.1);color:#1A9FFF;">Error Prevention</span>
+          <span class="tag text-xs" style="background:rgba(26,159,255,0.1);color:#1A9FFF;">User Control</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 13: STEP 4&5 - NAVIGASI ==================== -->
+<div class="slide" data-slide="12">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 4 & 5</div>
+      <div class="tag" style="background:rgba(76,107,34,0.2);color:#8BC34A;">Navigasi</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-4">Perbaikan Sistem Navigasi</h2>
+    <div class="grid md:grid-cols-2 gap-5 mb-5">
+      <div class="before-box">
+        <div class="text-steam-sale text-xs font-semibold mb-2">❌ SEBELUM</div>
+        <ul class="text-steam-muted text-xs space-y-1.5 ml-3 list-disc">
+          <li>Hamburger menu dan submenu berlapis</li>
+          <li>Edit Profile tersembunyi di dalam submenu</li>
+          <li>Search bar hanya untuk cari game</li>
+          <li>Tidak ada breadcrumb navigation</li>
+          <li>Steam Guard, Wishlist sulit diakses</li>
+        </ul>
+      </div>
+      <div class="after-box">
+        <div class="text-steam-success text-xs font-semibold mb-2">✅ SESUDAH</div>
+        <ul class="text-steam-muted text-xs space-y-1.5 ml-3 list-disc">
+          <li>Flat navigation bar — 7 item selalu terlihat</li>
+          <li>Edit Profile di dropdown Profil (2 klik)</li>
+          <li>Search bar global (game + fitur)</li>
+          <li>Breadcrumb navigation di halaman dalam</li>
+          <li>Semua fitur penting 1 klik dari nav bar</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-steam mb-5">
+      <h3 class="text-white text-sm font-medium mb-3">Navigation Bar Utama (7 Item)</h3>
+      <div class="flex flex-wrap gap-2">
+        <div class="px-3 py-1.5 rounded-lg bg-steam-accent/15 border border-steam-accent/30 text-xs text-steam-accent">🏠 Beranda</div>
+        <div class="px-3 py-1.5 rounded-lg bg-steam-card border border-steam-muted/10 text-xs text-steam-text">🛒 Store</div>
+        <div class="px-3 py-1.5 rounded-lg bg-steam-card border border-steam-muted/10 text-xs text-steam-text">📚 Library</div>
+        <div class="px-3 py-1.5 rounded-lg bg-steam-card border border-steam-muted/10 text-xs text-steam-text">👥 Community</div>
+        <div class="px-3 py-1.5 rounded-lg bg-steam-card border border-steam-muted/10 text-xs text-steam-text">💬 Chat</div>
+        <div class="px-3 py-1.5 rounded-lg bg-steam-card border border-steam-muted/10 text-xs text-steam-text">🔔 Notifikasi</div>
+        <div class="px-3 py-1.5 rounded-lg bg-steam-card border border-steam-muted/10 text-xs text-steam-text">👤 Profil ▾</div>
+      </div>
+    </div>
+    <div class="card-steam">
+      <h3 class="text-white text-sm font-medium mb-2">Dropdown Sub-Menu Profil</h3>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs text-steam-muted">
+        <div class="flex items-center gap-2"><span class="iconify text-steam-accent" data-icon="mdi:eye" data-width="14"></span>Lihat Profil</div>
+        <div class="flex items-center gap-2"><span class="iconify text-steam-accent" data-icon="mdi:pencil" data-width="14"></span>Edit Profil</div>
+        <div class="flex items-center gap-2"><span class="iconify text-steam-accent" data-icon="mdi:treasure-chest" data-width="14"></span>Inventaris</div>
+        <div class="flex items-center gap-2"><span class="iconify text-steam-accent" data-icon="mdi:shield-check" data-width="14"></span>Steam Guard</div>
+        <div class="flex items-center gap-2"><span class="iconify text-steam-accent" data-icon="mdi:cog" data-width="14"></span>Pengaturan Akun</div>
+        <div class="flex items-center gap-2"><span class="iconify text-steam-sale" data-icon="mdi:logout" data-width="14"></span>Keluar</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 14: STEP 4&5 - TIPE WINDOWS ==================== -->
+<div class="slide" data-slide="13">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 4 & 5</div>
+      <div class="tag" style="background:rgba(255,193,7,0.15);color:#FFC107;">Windows</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-5">Penentuan 6 Tipe Windows</h2>
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="card-steam">
+        <div class="text-steam-accent text-xs font-semibold mb-1">PRIMARY WINDOW</div>
+        <div class="text-white text-sm font-medium mb-1">Selalu aktif, tidak dapat ditutup</div>
+        <p class="text-steam-muted text-xs mb-2">Store / Beranda, Library, Community Hub</p>
+        <div class="text-xs text-steam-muted italic">→ Inti platform, menutup = keluar dari Steam</div>
+      </div>
+      <div class="card-steam">
+        <div class="text-steam-accent text-xs font-semibold mb-1">SECONDARY WINDOW</div>
+        <div class="text-white text-sm font-medium mb-1">Dibuka dari Primary, dapat ditutup</div>
+        <p class="text-steam-muted text-xs mb-2">Detail Game, Profil Pengguna, Forum</p>
+        <div class="text-xs text-steam-muted italic">→ Kembali ke Primary mudah setelah lihat detail</div>
+      </div>
+      <div class="card-steam">
+        <div class="text-steam-sale text-xs font-semibold mb-1">DIALOG BOX</div>
+        <div class="text-white text-sm font-medium mb-1">Memerlukan respons eksplisit</div>
+        <p class="text-steam-muted text-xs mb-2">Konfirmasi Pembelian, Steam Guard, Uninstall</p>
+        <div class="text-xs text-steam-muted italic">→ Nielsen #5: Error Prevention</div>
+      </div>
+      <div class="card-steam">
+        <div class="text-steam-success text-xs font-semibold mb-1">TOAST NOTIFICATION</div>
+        <div class="text-white text-sm font-medium mb-1">Otomatis, singkat, auto-dismiss</div>
+        <p class="text-steam-muted text-xs mb-2">Download selesai, Teman online, Update</p>
+        <div class="text-xs text-steam-muted italic">→ Tidak mengganggu aktivitas pengguna</div>
+      </div>
+      <div class="card-steam">
+        <div class="text-purple-300 text-xs font-semibold mb-1">OVERLAY WINDOW</div>
+        <div class="text-white text-sm font-medium mb-1">Di atas konten game (Shift+Tab)</div>
+        <p class="text-steam-muted text-xs mb-2">Overlay Chat, Web Browser, Screenshot</p>
+        <div class="text-xs text-steam-muted italic">→ Akses fitur tanpa keluar dari game</div>
+      </div>
+      <div class="card-steam">
+        <div class="text-yellow-300 text-xs font-semibold mb-1">MODAL DIALOG</div>
+        <div class="text-white text-sm font-medium mb-1">Memblokir interaksi background</div>
+        <p class="text-steam-muted text-xs mb-2">Edit Profile, Pengaturan Akun, Refund</p>
+        <div class="text-xs text-steam-muted italic">→ Fokus penuh, cegah kesalahan tidak sengaja</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 15: STEP 4&5 - MOCKUP OVERVIEW ==================== -->
+<div class="slide" data-slide="14">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 4 & 5</div>
+      <div class="tag" style="background:rgba(76,107,34,0.2);color:#8BC34A;">Mock Up</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-5">Mock Up 4 Halaman Utama</h2>
+    <div class="grid md:grid-cols-2 gap-5">
+      <div class="card-steam">
+        <div class="text-steam-accent text-xs font-semibold mb-2">HALAMAN STORE</div>
+        <ul class="text-steam-muted text-xs space-y-1.5 ml-3 list-disc">
+          <li>Search bar lebih prominen di bawah nav bar</li>
+          <li>Hero banner diperbesar + CTA jelas</li>
+          <li>Grid game card: thumbnail, judul, harga, badge diskon</li>
+          <li>Filter di sidebar kiri (collapsible)</li>
+          <li>Progressive Disclosure pada hover</li>
+        </ul>
+      </div>
+      <div class="card-steam">
+        <div class="text-steam-accent text-xs font-semibold mb-2">HALAMAN LIBRARY</div>
+        <ul class="text-steam-muted text-xs space-y-1.5 ml-3 list-disc">
+          <li>Pencarian dan pengelolaan koleksi dipermudah</li>
+          <li>Status game jelas (Installed/Not Installed)</li>
+          <li>Toggle view list/grid</li>
+          <li>Progress bar inline untuk download</li>
+          <li>Badge berwarna untuk indikator status</li>
+        </ul>
+      </div>
+      <div class="card-steam">
+        <div class="text-steam-accent text-xs font-semibold mb-2">HALAMAN PROFILE</div>
+        <ul class="text-steam-muted text-xs space-y-1.5 ml-3 list-disc">
+          <li>Achievement showcase lebih menonjol (4-grid)</li>
+          <li>Banner dapat dikustomisasi</li>
+          <li>Edit Profile akses cepat dari dropdown</li>
+          <li>Gamification elements untuk engagement</li>
+          <li>User Control & Freedom (Nielsen #3)</li>
+        </ul>
+      </div>
+      <div class="card-steam">
+        <div class="text-steam-accent text-xs font-semibold mb-2">FITUR CHAT</div>
+        <ul class="text-steam-muted text-xs space-y-1.5 ml-3 list-disc">
+          <li>Tampilan dua panel (daftar + isi chat)</li>
+          <li>Dukungan emoji, sticker, GIF</li>
+          <li>Status real-time (hijau/kuning/abu-abu/biru)</li>
+          <li>Info "sedang main game apa"</li>
+          <li>Mengikuti pola WhatsApp/Telegram</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 16: STEP 4&5 - JUSTIFIKASI ==================== -->
+<div class="slide" data-slide="15">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 4 & 5</div>
+      <div class="tag" style="background:rgba(255,193,7,0.15);color:#FFC107;">Justifikasi</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-5">Justifikasi Perubahan Desain</h2>
+    <div class="space-y-4">
+      <div class="card-steam">
+        <div class="text-white text-sm font-medium mb-1">Navigasi → Flat Nav Bar</div>
+        <div class="text-steam-muted text-xs"><strong class="text-steam-accent">Nielsen #6: Recognition over Recall</strong> — Pengguna tidak perlu mengingat lokasi fitur. Visible navigation signifikan mengurangi waktu pencarian fitur. <strong class="text-steam-accent">Nielsen #1: Visibility of System Status</strong> — Item aktif ditandai biru, pengguna selalu tahu posisi mereka.</div>
+      </div>
+      <div class="card-steam">
+        <div class="text-white text-sm font-medium mb-1">Search Bar Global</div>
+        <div class="text-steam-muted text-xs"><strong class="text-steam-accent">Nielsen #7: Flexibility and Efficiency of Use</strong> — Akselerator untuk pengguna berpengalaman (ketik langsung), sementara pengguna baru tetap bisa pakai navigasi visual. Memenuhi kebutuhan kedua persona.</div>
+      </div>
+      <div class="card-steam">
+        <div class="text-white text-sm font-medium mb-1">Profile → Achievement Showcase</div>
+        <div class="text-steam-muted text-xs"><strong class="text-steam-accent">Gamification in UX</strong> — Memanfaatkan elemen game (achievement, level) untuk meningkatkan engagement. <strong class="text-steam-accent">User Control & Freedom (Nielsen #3)</strong> — Kendali penuh atas identitas digital.</div>
+      </div>
+      <div class="card-steam">
+        <div class="text-white text-sm font-medium mb-1">Chat → Conversational UI</div>
+        <div class="text-steam-muted text-xs"><strong class="text-steam-accent">Material Design: Conversational UI</strong> — Antarmuka percakapan harus alami dan ekspresif. <strong class="text-steam-accent">Nielsen #4: Consistency</strong> — Menyatukan chat dari berbagai lokasi ke satu tampilan terpadu mengikuti konvensi aplikasi chat modern.</div>
+      </div>
+      <div class="card-steam">
+        <div class="text-white text-sm font-medium mb-1">Tipe Windows → Konsistensi</div>
+        <div class="text-steam-muted text-xs"><strong class="text-steam-accent">Nielsen #5: Error Prevention</strong> — Modal Dialog mencegah kesalahan tidak sengaja. Toast Notification mengurangi cognitive interruption. Overlay diperbaiki agar lebih ringan dan responsif.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 17: STEP 6&7 - PERANGKAT INTERAKSI ==================== -->
+<div class="slide" data-slide="16">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 6 & 7</div>
+      <div class="tag" style="background:rgba(76,107,34,0.2);color:#8BC34A;">Interaksi</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-2">Perangkat Interaksi Input & Output</h2>
+    <p class="text-steam-muted text-xs mb-5">Analisis perangkat keras dan mekanisme antarmuka untuk setiap halaman utama</p>
+    <div class="card-steam overflow-x-auto mb-4">
+      <table class="table-steam">
+        <thead><tr><th>Halaman</th><th>Aktivitas</th><th>Input</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="3" class="font-medium text-white">Store</td><td>Browse game</td><td>Mouse (klik, scroll)</td><td>Monitor (visual grid)</td></tr>
+          <tr><td>Pencarian</td><td>Keyboard (text) + autocomplete</td><td>Monitor (visual, suggest)</td></tr>
+          <tr><td>Filter</td><td>Mouse (klik checkbox/dropdown)</td><td>Monitor (visual filter aktif)</td></tr>
+          <tr><td rowspan="3" class="font-medium text-white">Detail Game</td><td>Lihat screenshot</td><td>Mouse (klik thumbnail)</td><td>Monitor (media player)</td></tr>
+          <tr><td>Beli game</td><td>Mouse + Keyboard (data bayar)</td><td>Monitor + Audio (notif sukses)</td></tr>
+          <tr><td>Install</td><td>Mouse (klik tombol)</td><td>Monitor + Audio (notif selesai)</td></tr>
+          <tr><td rowspan="2" class="font-medium text-white">Profile</td><td>Edit profil</td><td>Keyboard (text) + Mouse (klik edit)</td><td>Monitor (preview real-time)</td></tr>
+          <tr><td>Pilih achievement</td><td>Mouse (drag-and-drop)</td><td>Monitor (grid showcase)</td></tr>
+          <tr><td rowspan="3" class="font-medium text-white">Chat</td><td>Kirim pesan</td><td>Keyboard (text) + Mouse/Enter</td><td>Monitor (chat bubble)</td></tr>
+          <tr><td>Voice call</td><td>Mikrofon + Kamera</td><td>Speaker/Headphone + Monitor</td></tr>
+          <tr><td>Notifikasi</td><td>Tidak ada (pasif)</td><td>Monitor (pop-up) + Speaker (suara)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid md:grid-cols-3 gap-3">
+      <div class="card-steam text-center">
+        <span class="iconify text-steam-accent mb-1" data-icon="mdi:cursor-default-click" data-width="24"></span>
+        <div class="text-xs text-white font-medium">CTA min. 44x44px</div>
+        <div class="text-xs text-steam-muted">Standar target sentuh</div>
+      </div>
+      <div class="card-steam text-center">
+        <span class="iconify text-steam-accent mb-1" data-icon="mdi:keyboard" data-width="24"></span>
+        <div class="text-xs text-white font-medium">Keyboard Shortcut</div>
+        <div class="text-xs text-steam-muted">Ctrl+F, Enter kirim</div>
+      </div>
+      <div class="card-steam text-center">
+        <span class="iconify text-steam-accent mb-1" data-icon="mdi:volume-high" data-width="24"></span>
+        <div class="text-xs text-white font-medium">Notifikasi Audio</div>
+        <div class="text-xs text-steam-muted">Default on, bisa off</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 18: STEP 6&7 - OBJECT CONTROL ==================== -->
+<div class="slide" data-slide="17">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 6 & 7</div>
+      <div class="tag" style="background:rgba(255,193,7,0.15);color:#FFC107;">Object Control</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-4">Object Control UI — 8 Kategori</h2>
+    <p class="text-steam-muted text-xs mb-5">3 Pilar: <strong class="text-steam-accent">Affordance</strong> • <strong class="text-steam-accent">Consistency</strong> • <strong class="text-steam-accent">Familiarity</strong></p>
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="card-steam text-center">
+        <span class="iconify text-steam-accent mb-1" data-icon="mdi:form-textbox" data-width="20"></span>
+        <div class="text-xs text-white font-medium">Input Teks</div>
+        <div class="text-xs text-steam-muted">Search bar, text area</div>
+      </div>
+      <div class="card-steam text-center">
+        <span class="iconify text-steam-accent mb-1" data-icon="mdi:checkbox-multiple" data-width="20"></span>
+        <div class="text-xs text-white font-medium">Seleksi</div>
+        <div class="text-xs text-steam-muted">Dropdown, checkbox, toggle</div>
+      </div>
+      <div class="card-steam text-center">
+        <span class="iconify text-steam-accent mb-1" data-icon="mdi:gesture-tap-button" data-width="20"></span>
+        <div class="text-xs text-white font-medium">Kontrol Aksi</div>
+        <div class="text-xs text-steam-muted">Tombol, ikon button</div>
+      </div>
+      <div class="card-steam text-center">
+        <span class="iconify text-steam-accent mb-1" data-icon="mdi:tab" data-width="20"></span>
+        <div class="text-xs text-white font-medium">Kontrol Navigasi</div>
+        <div class="text-xs text-steam-muted">Tab bar, sidebar</div>
+      </div>
+      <div class="card-steam text-center">
+        <span class="iconify text-steam-accent mb-1" data-icon="mdi:label" data-width="20"></span>
+        <div class="text-xs text-white font-medium">Display Info</div>
+        <div class="text-xs text-steam-muted">Badge, card, progress bar</div>
+      </div>
+      <div class="card-steam text-center">
+        <span class="iconify text-steam-accent mb-1" data-icon="mdi:dock-window" data-width="20"></span>
+        <div class="text-xs text-white font-medium">Kontainer</div>
+        <div class="text-xs text-steam-muted">Modal, drawer, accordion</div>
+      </div>
+      <div class="card-steam text-center">
+        <span class="iconify text-steam-accent mb-1" data-icon="mdi:image-multiple" data-width="20"></span>
+        <div class="text-xs text-white font-medium">Kontrol Media</div>
+        <div class="text-xs text-steam-muted">Carousel, upload</div>
+      </div>
+      <div class="card-steam text-center">
+        <span class="iconify text-steam-accent mb-1" data-icon="mdi:tune" data-width="20"></span>
+        <div class="text-xs text-white font-medium">Kontrol Rentang</div>
+        <div class="text-xs text-steam-muted">Slider harga</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 19: STEP 6&7 - PERUBAHAN OBJECT CONTROL ==================== -->
+<div class="slide" data-slide="18">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 6 & 7</div>
+      <div class="tag" style="background:rgba(76,107,34,0.2);color:#8BC34A;">Perubahan</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-5">Perubahan Object Control per Halaman</h2>
+    <div class="space-y-4">
+      <div class="card-steam">
+        <div class="text-steam-accent text-xs font-semibold mb-2">STORE</div>
+        <div class="grid md:grid-cols-2 gap-3 text-xs">
+          <div><span class="text-steam-sale">Sebelum:</span> Filter link teks, input harga manual, card statis</div>
+          <div><span class="text-steam-success">Sesudah:</span> Multi-select checkbox, range slider harga, card hover state + badge diskon + tombol wishlist ikon, autocomplete search</div>
+        </div>
+      </div>
+      <div class="card-steam">
+        <div class="text-steam-accent text-xs font-semibold mb-2">GAME DETAIL PAGE</div>
+        <div class="grid md:grid-cols-2 gap-3 text-xs">
+          <div><span class="text-steam-sale">Sebelum:</span> Ikon statis kurang deskriptif, tidak ada filter status</div>
+          <div><span class="text-steam-success">Sesudah:</span> Filter status (Installed/Not Installed), toggle view list/grid, progress bar inline, badge berwarna, accordion DLC, card selection edisi</div>
+        </div>
+      </div>
+      <div class="card-steam">
+        <div class="text-steam-accent text-xs font-semibold mb-2">PROFILE</div>
+        <div class="grid md:grid-cols-2 gap-3 text-xs">
+          <div><span class="text-steam-sale">Sebelum:</span> Context switching untuk edit, link teks upload foto, showcase tidak terstruktur</div>
+          <div><span class="text-steam-success">Sesudah:</span> Inline editing (auto-save), avatar hover overlay + modal upload, grid drag-and-drop showcase, toggle switch privasi, progress bar XP</div>
+        </div>
+      </div>
+      <div class="card-steam">
+        <div class="text-steam-accent text-xs font-semibold mb-2">CHAT</div>
+        <div class="grid md:grid-cols-2 gap-3 text-xs">
+          <div><span class="text-steam-sale">Sebelum:</span> Single-line text field, tombol chat tersebar, 2 status saja</div>
+          <div><span class="text-steam-success">Sesudah:</span> Auto-expanding text area, panel emoji/sticker/GIF (tab system), 4 warna badge status, icon button konsisten, disabled state saat kosong</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 20: STEP 6&7 - JUSTIFIKASI ==================== -->
+<div class="slide" data-slide="19">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 6 & 7</div>
+      <div class="tag" style="background:rgba(255,193,7,0.15);color:#FFC107;">Justifikasi</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-5">Justifikasi Step 6 & 7</h2>
+    <div class="space-y-4">
+      <div class="card-steam">
+        <div class="text-white text-sm font-medium mb-1">Perangkat Interaksi — Desktop-First</div>
+        <div class="text-steam-muted text-xs">Steam = platform gaming desktop → Mouse & keyboard sebagai input utama. Hover overlay, shortcut keyboard, auto-expanding text area memanfaatkan presisi desktop. Sesuai <strong class="text-steam-accent">WCAG 2.1</strong> untuk kompatibilitas berbagai perangkat input termasuk pengguna dengan keterbatasan motorik.</div>
+      </div>
+      <div class="card-steam">
+        <div class="text-white text-sm font-medium mb-1">Notifikasi Audio — Multi-Channel Feedback</div>
+        <div class="text-steam-muted text-xs">Saat bermain game, pengguna tidak selalu menatap layar penuh. Notifikasi suara memastikan pengguna tahu aktivitas baru. Mendukung <strong class="text-steam-accent">Nielsen #1: Visibility of System Status</strong> — bukan hanya visual, tapi juga audio.</div>
+      </div>
+      <div class="card-steam">
+        <div class="text-white text-sm font-medium mb-1">Object Control — Affordance & Familiarity</div>
+        <div class="text-steam-muted text-xs">Setiap control memiliki affordance jelas → pengguna tidak perlu menebak fungsi. <strong class="text-steam-accent">Nielsen #6: Recognition over Recall</strong>. Mengacu pada <strong class="text-steam-accent">Material Design 3</strong> untuk komponen familiar, konsisten, dan feedback jelas.</div>
+      </div>
+      <div class="card-steam">
+        <div class="text-white text-sm font-medium mb-1">Trade-off yang Diakui</div>
+        <div class="text-steam-muted text-xs">• Inline editing bisa membingungkan jika tidak ada tanda visual → Solusi: ikon pensil + perubahan kursor saat hover<br>• Auto-expanding text area bisa terlalu besar → Solusi: batas maksimum tinggi</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 21: STEP 8 - TEKS & PESAN ==================== -->
+<div class="slide" data-slide="20">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 8</div>
+      <div class="tag" style="background:rgba(76,107,34,0.2);color:#8BC34A;">UX Writing</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-4">Penulisan Teks & Pesan yang Baik</h2>
+    <p class="text-steam-muted text-xs mb-5">5 aspek perbaikan: Readability • Convey System Status • UI Control • User Task • Eksplorasi</p>
+    <div class="space-y-4">
+      <div class="before-after">
+        <div class="before-box">
+          <div class="text-steam-sale text-xs font-semibold mb-2">❌ BEFORE</div>
+          <div class="text-steam-muted text-xs mb-2">Tombol: "Add to Cart"</div>
+          <div class="text-steam-muted text-xs italic">Teks generik tanpa info harga atau status</div>
+        </div>
+        <div class="after-box">
+          <div class="text-steam-success text-xs font-semibold mb-2">✅ AFTER</div>
+          <div class="text-steam-muted text-xs mb-2">Tombol: "Add to Cart — Rp 149.999" + badge "In Stock"</div>
+          <div class="text-steam-muted text-xs italic">Info harga + ketersediaan langsung terlihat</div>
+        </div>
+      </div>
+      <div class="before-after">
+        <div class="before-box">
+          <div class="text-steam-sale text-xs font-semibold mb-2">❌ BEFORE</div>
+          <div class="text-steam-muted text-xs mb-2">Download: progress bar saja</div>
+          <div class="text-steam-muted text-xs italic">Tidak ada info kecepatan/estimasi</div>
+        </div>
+        <div class="after-box">
+          <div class="text-steam-success text-xs font-semibold mb-2">✅ AFTER</div>
+          <div class="text-steam-muted text-xs mb-2">"45 MB/s • ~3 menit tersisa"</div>
+          <div class="text-steam-muted text-xs italic">Real-time, mengurangi kecemasan menunggu</div>
+        </div>
+      </div>
+      <div class="before-after">
+        <div class="before-box">
+          <div class="text-steam-sale text-xs font-semibold mb-2">❌ BEFORE</div>
+          <div class="text-steam-muted text-xs mb-2">Error: "Login failed"</div>
+          <div class="text-steam-muted text-xs italic">Sangat singkat, tidak ada petunjuk solusi</div>
+        </div>
+        <div class="after-box">
+          <div class="text-steam-success text-xs font-semibold mb-2">✅ AFTER</div>
+          <div class="text-steam-muted text-xs mb-2">"Password salah. Coba lagi atau klik Lupa Password."</div>
+          <div class="text-steam-muted text-xs italic">Ada petunjuk solusi yang jelas</div>
+        </div>
+      </div>
+      <div class="before-after">
+        <div class="before-box">
+          <div class="text-steam-sale text-xs font-semibold mb-2">❌ BEFORE</div>
+          <div class="text-steam-muted text-xs mb-2">Library: "All Games", "Recent"</div>
+          <div class="text-steam-muted text-xs italic">Terlalu singkat, tidak informatif</div>
+        </div>
+        <div class="after-box">
+          <div class="text-steam-success text-xs font-semibold mb-2">✅ AFTER</div>
+          <div class="text-steam-muted text-xs mb-2">"Semua Game (247)", "Baru Dimainkan"</div>
+          <div class="text-steam-muted text-xs italic">Dengan jumlah item, lebih informatif</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 22: STEP 9 - FEEDBACK & GUIDANCE ==================== -->
+<div class="slide" data-slide="21">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 9</div>
+      <div class="tag" style="background:rgba(255,193,7,0.15);color:#FFC107;">Feedback</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-4">Feedback, Guidance & Assistance</h2>
+    <p class="text-steam-muted text-xs mb-5">5 aspek: Operation Time • Error Prevention • Detection & Correction • Assistance • Eksplorasi</p>
+    <div class="space-y-4">
+      <div class="before-after">
+        <div class="before-box">
+          <div class="text-steam-sale text-xs font-semibold mb-2">❌ Uninstall langsung</div>
+          <div class="text-steam-muted text-xs italic">Tombol "Uninstall" memproses tanpa konfirmasi</div>
+        </div>
+        <div class="after-box">
+          <div class="text-steam-success text-xs font-semibold mb-2">✅ Dialog konfirmasi</div>
+          <div class="text-steam-muted text-xs italic">"Apakah kamu yakin ingin menghapus [Nama Game]? Ini akan menghapus semua data game lokal." + Batal/Konfirmasi</div>
+        </div>
+      </div>
+      <div class="before-after">
+        <div class="before-box">
+          <div class="text-steam-sale text-xs font-semibold mb-2">❌ Error: "Error Code: -118"</div>
+          <div class="text-steam-muted text-xs italic">Tidak ada penjelasan atau solusi</div>
+        </div>
+        <div class="after-box">
+          <div class="text-steam-success text-xs font-semibold mb-2">✅ Pesan deskriptif + aksi</div>
+          <div class="text-steam-muted text-xs italic">"Tidak dapat terhubung ke Steam. Periksa koneksi internet kamu, lalu coba Sambungkan Ulang." + tombol Coba Lagi</div>
+        </div>
+      </div>
+      <div class="before-after">
+        <div class="before-box">
+          <div class="text-steam-sale text-xs font-semibold mb-2">❌ Icon tanpa label</div>
+          <div class="text-steam-muted text-xs italic">Icon header toolbar tanpa tooltip</div>
+        </div>
+        <div class="after-box">
+          <div class="text-steam-success text-xs font-semibold mb-2">✅ Tooltip informatif</div>
+          <div class="text-steam-muted text-xs italic">Hover: "Notifikasi", "Teman Online (3)", "Pengaturan Akun"</div>
+        </div>
+      </div>
+      <div class="before-after">
+        <div class="before-box">
+          <div class="text-steam-sale text-xs font-semibold mb-2">❌ Instalasi: hanya persentase</div>
+          <div class="text-steam-muted text-xs italic">"67%" tanpa konteks tambahan</div>
+        </div>
+        <div class="after-box">
+          <div class="text-steam-success text-xs font-semibold mb-2">✅ Detail proses + estimasi</div>
+          <div class="text-steam-muted text-xs italic">"Menginstal shader... 67% • ~5 menit lagi • Bisa dimainkan saat mencapai 80%" + pause/lanjut</div>
+        </div>
+      </div>
+      <div class="before-after">
+        <div class="before-box">
+          <div class="text-steam-sale text-xs font-semibold mb-2">❌ Tidak ada onboarding</div>
+          <div class="text-steam-muted text-xs italic">Pengguna baru dibiarkan sendiri</div>
+        </div>
+        <div class="after-box">
+          <div class="text-steam-success text-xs font-semibold mb-2">✅ Onboarding tooltip</div>
+          <div class="text-steam-muted text-xs italic">Tooltip "Baru!" + penjelasan singkat saat pertama kali buka fitur</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 23: STEP 8&9 - JUSTIFIKASI ==================== -->
+<div class="slide" data-slide="22">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Step 8 & 9</div>
+      <div class="tag" style="background:rgba(255,193,7,0.15);color:#FFC107;">Justifikasi</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-5">Justifikasi — Nielsen's Heuristics</h2>
+    <div class="space-y-4">
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><span class="px-2 py-0.5 rounded bg-steam-accent/20 text-steam-accent text-xs font-bold">#1</span><div class="text-white text-sm font-medium">Visibility of System Status</div></div>
+        <div class="text-steam-muted text-xs">Info kecepatan unduh + estimasi waktu → pengguna tahu apa yang sedang terjadi, mengurangi kecemasan saat menunggu.</div>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><span class="px-2 py-0.5 rounded bg-steam-sale/20 text-steam-sale text-xs font-bold">#5</span><div class="text-white text-sm font-medium">Error Prevention</div></div>
+        <div class="text-steam-muted text-xs">Dialog konfirmasi sebelum aksi destruktif (uninstall, hapus data) → mencegah kesalahan sejak awal. Disabled state pada tombol kirim saat kosong.</div>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><span class="px-2 py-0.5 rounded bg-steam-success/20 text-steam-success text-xs font-bold">#6</span><div class="text-white text-sm font-medium">Recognition over Recall</div></div>
+        <div class="text-steam-muted text-xs">Tooltip pada setiap icon → pengguna tidak perlu mengingat fungsi elemen UI, cukup arahkan kursor untuk petunjuk.</div>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><span class="px-2 py-0.5 rounded bg-purple-400/20 text-purple-300 text-xs font-bold">#9</span><div class="text-white text-sm font-medium">Help Users Recognize, Diagnose & Recover from Errors</div></div>
+        <div class="text-steam-muted text-xs">Error code → pesan deskriptif dalam bahasa sederhana + saran solusi + tombol tindakan. Bukan kode teknis yang membingungkan.</div>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><span class="px-2 py-0.5 rounded bg-yellow-400/20 text-yellow-300 text-xs font-bold">WCAG</span><div class="text-white text-sm font-medium">Readability — Aksesibilitas</div></div>
+        <div class="text-steam-muted text-xs">Kontras minimum 4.5:1 (WCAG 2.0 AA), font min 14pt → meningkatkan kenyamanan baca bagi semua pengguna termasuk gangguan penglihatan ringan.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 24: KESIMPULAN ==================== -->
+<div class="slide" data-slide="23">
+  <div class="scroll-area">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="tag" style="background:rgba(26,159,255,0.15);color:#1A9FFF;">Penutup</div>
+      <div class="tag" style="background:rgba(76,107,34,0.2);color:#8BC34A;">Kesimpulan</div>
+    </div>
+    <h2 class="font-serif text-3xl md:text-4xl text-white tracking-tight mb-6">Kesimpulan</h2>
+    <div class="space-y-3">
+      <div class="card-steam flex items-start gap-3">
+        <div class="w-6 h-6 rounded-full bg-steam-accent/20 flex items-center justify-center text-steam-accent font-bold text-xs flex-shrink-0 mt-0.5">1</div>
+        <div class="text-xs"><strong class="text-white">Navigasi diperbaiki</strong> — Flat navigation bar 7 item, search bar global, dropdown profil, breadcrumb navigation mengatasi kompleksitas menu lama.</div>
+      </div>
+      <div class="card-steam flex items-start gap-3">
+        <div class="w-6 h-6 rounded-full bg-steam-accent/20 flex items-center justify-center text-steam-accent font-bold text-xs flex-shrink-0 mt-0.5">2</div>
+        <div class="text-xs"><strong class="text-white">6 tipe windows ditentukan</strong> — Primary, Secondary, Dialog, Toast, Overlay, Modal — konsisten dan sesuai konteks interaksi.</div>
+      </div>
+      <div class="card-steam flex items-start gap-3">
+        <div class="w-6 h-6 rounded-full bg-steam-accent/20 flex items-center justify-center text-steam-accent font-bold text-xs flex-shrink-0 mt-0.5">3</div>
+        <div class="text-xs"><strong class="text-white">Mock up 4 halaman utama</strong> — Store, Library, Profile, Chat — dengan hierarki visual jelas dan komponen sesuai Style Guide.</div>
+      </div>
+      <div class="card-steam flex items-start gap-3">
+        <div class="w-6 h-6 rounded-full bg-steam-accent/20 flex items-center justify-center text-steam-accent font-bold text-xs flex-shrink-0 mt-0.5">4</div>
+        <div class="text-xs"><strong class="text-white">Perangkat interaksi tepat</strong> — Desktop-first (mouse+keyboard), notifikasi audio multi-channel, CTA min 44x44px.</div>
+      </div>
+      <div class="card-steam flex items-start gap-3">
+        <div class="w-6 h-6 rounded-full bg-steam-accent/20 flex items-center justify-center text-steam-accent font-bold text-xs flex-shrink-0 mt-0.5">5</div>
+        <div class="text-xs"><strong class="text-white">Object control UI konsisten</strong> — 8 kategori kontrol dengan affordance, consistency, dan familiarity sebagai pilar utama.</div>
+      </div>
+      <div class="card-steam flex items-start gap-3">
+        <div class="w-6 h-6 rounded-full bg-steam-accent/20 flex items-center justify-center text-steam-accent font-bold text-xs flex-shrink-0 mt-0.5">6</div>
+        <div class="text-xs"><strong class="text-white">UX Writing diperbaiki</strong> — Readability, system status informatif, label kontrol jelas, error message deskriptif + solusi.</div>
+      </div>
+      <div class="card-steam flex items-start gap-3">
+        <div class="w-6 h-6 rounded-full bg-steam-accent/20 flex items-center justify-center text-steam-accent font-bold text-xs flex-shrink-0 mt-0.5">7</div>
+        <div class="text-xs"><strong class="text-white">Feedback & guidance ditambahkan</strong> — Error prevention, tooltip, onboarding, estimasi waktu → menurunkan beban kognitif dan meningkatkan kepercayaan pengguna.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 25: SARAN & TERIMA KASIH ==================== -->
+<div class="slide" data-slide="24">
+  <div class="flex flex-col items-center justify-center text-center h-full gap-6">
+    <div class="tag" style="background:rgba(76,107,34,0.2);color:#8BC34A;">Saran Pengembangan</div>
+    <div class="grid md:grid-cols-2 gap-4 max-w-3xl w-full text-left">
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><span class="iconify text-steam-accent" data-icon="mdi:ab-testing" data-width="18"></span><div class="text-white text-sm font-medium">Usability Testing</div></div>
+        <p class="text-steam-muted text-xs">A/B testing membandingkan desain lama vs baru, task-based usability testing dengan pengguna nyata.</p>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><span class="iconify text-steam-accent" data-icon="mdi:account-voice" data-width="18"></span><div class="text-white text-sm font-medium">Think-Aloud Protocol</div></div>
+        <p class="text-steam-muted text-xs">Memahami proses berpikir pengguna saat berinteraksi dengan mock up, terutama pada Game Detail Page.</p>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><span class="iconify text-steam-accent" data-icon="mdi:universal-access" data-width="18"></span><div class="text-white text-sm font-medium">Aksesibilitas (WCAG 2.1)</div></div>
+        <p class="text-steam-muted text-xs">Kontras warna standar, dukungan screen reader, kemudahan penggunaan bagi keterbatasan motorik.</p>
+      </div>
+      <div class="card-steam">
+        <div class="flex items-center gap-2 mb-2"><span class="iconify text-steam-accent" data-icon="mdi:layers-plus" data-width="18"></span><div class="text-white text-sm font-medium">Progressive Enhancement</div></div>
+        <p class="text-steam-muted text-xs">Antarmuka tetap fungsional di berbagai perangkat — keyboard-only, touchscreen mobile, desktop.</p>
+      </div>
+    </div>
+    <div class="mt-6">
+      <h2 class="font-serif text-3xl md:text-5xl text-white tracking-tight mb-3">Terima Kasih</h2>
+      <p class="text-steam-muted text-sm">Analisis & Evaluasi UI/UX Platform Steam</p>
+      <p class="text-steam-muted text-xs mt-2">Abidah • Ryvanda • Rahmadanis — S1 Software Engineering — Telkom University Purwokerto</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let currentSlide = 0;
+
+  // Build mini nav dots
+  const miniNav = document.getElementById('miniNav');
+  for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'mini-dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goToSlide(i);
+    miniNav.appendChild(dot);
+  }
+
+  function updateSlide() {
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === currentSlide);
+    });
+    document.getElementById('slideNumber').textContent = 
+      String(currentSlide + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
+    document.getElementById('progressBar').style.width = 
+      ((currentSlide + 1) / totalSlides * 100) + '%';
+    document.querySelectorAll('.mini-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === currentSlide);
+    });
+    // Scroll to top of slide content
+    const scrollArea = slides[currentSlide].querySelector('.scroll-area');
+    if (scrollArea) scrollArea.scrollTop = 0;
+  }
+
+  function changeSlide(dir) {
+    const next = currentSlide + dir;
+    if (next >= 0 && next < totalSlides) {
+      currentSlide = next;
+      updateSlide();
+    }
+  }
+
+  function goToSlide(index) {
+    currentSlide = index;
+    updateSlide();
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault();
+      changeSlide(1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      changeSlide(-1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      goToSlide(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      goToSlide(totalSlides - 1);
+    }
+  });
+
+  // Touch swipe support
+  let touchStartX = 0;
+  let touchStartY = 0;
+  document.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    const diffX = touchStartX - e.changedTouches[0].screenX;
+    const diffY = touchStartY - e.changedTouches[0].screenY;
+    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+      if (diffX > 0) changeSlide(1);
+      else changeSlide(-1);
+    }
+  }, { passive: true });
+</script>
+
+</body>
+</html>
